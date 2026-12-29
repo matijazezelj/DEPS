@@ -96,3 +96,37 @@ assert len(request("impact" + q + "&cve=CVE-2099-10001")) == 2
 print(
     "PASS scopes, revocation, duplicate concurrency, invalid rollback, graph, diff, SPDX revision, pagination, aliases, re-evaluation"
 )
+osv = next(s for s in request("integration-status") if s["source"] == "osv")
+assert osv["status"] == "ok" and not osv["stale"], osv
+print("PASS local advisory import status")
+future = json.loads(fixture("one"))
+future["metadata"]["timestamp"] = "2126-01-01T00:00:00Z"
+request(prefix + "future", json.dumps(future).encode())
+coverage = request("coverage" + q)[0]
+assert (
+    coverage["document_time"] <= coverage["last_import"]
+    and coverage["future_dates"] == 1
+), coverage
+print("PASS future SBOM date bounded and flagged")
+
+aliases = json.loads(fixture("osv"))[:1]
+aliases[0].update(id="TEST-ALIASES", aliases=["CVE-2099-0001", "CVE-2099-9999"])
+aliases[0]["affected"][0]["package"]["name"] = "binder"
+invalid = {
+    "id": "CVE-invalid",
+    "modified": aliases[0]["modified"],
+    "affected": [
+        {"package": {"ecosystem": "npm", "name": "binder"}, "versions": ["1.0.0"]}
+    ],
+}
+request("osv", json.dumps([*aliases, invalid]).encode())
+request(prefix + "aliases", fixture("one").replace(b"paper", b"binder"))
+for report in ("findings", "impact"):
+    rows = request(report + q + "&cve=CVE-2099-9999")
+    assert len(rows) == 1 and rows[0]["cves"] == aliases[0]["aliases"], rows
+if os.getenv("TEST_TIB") == "yes":
+    request("refresh", b"")
+    match = request("findings" + q + "&cve=CVE-2099-0001")[0]
+    assert match["kev"] and match["kev_cve"] == "CVE-2099-9999", match
+    print("PASS TIB enrichment includes secondary CVEs and excludes malformed IDs")
+print("PASS alias impact and findings retain one occurrence")

@@ -34,7 +34,7 @@
             "type": "grafana-postgresql-datasource",
             "uid": "deps-inventory"
           },
-          "rawSql": "SELECT project,max(imported) AS last_import,CASE WHEN max(imported) IS NULL THEN 'missing' WHEN max(coalesce(generated,imported))<now()-interval '30 days' THEN 'stale' ELSE 'recent' END AS status FROM projects LEFT JOIN snapshots USING(project) WHERE (project=${project:sqlstring} OR ${project:sqlstring}='') GROUP BY project ORDER BY 2 NULLS FIRST LIMIT 200",
+          "rawSql": "SELECT project,last_import,future_dates,CASE WHEN last_import IS NULL THEN 'missing' WHEN document_time<now()-interval '30 days' THEN 'stale' ELSE 'recent' END AS status FROM completeness WHERE (project=${project:sqlstring} OR ${project:sqlstring}='') ORDER BY 2 NULLS FIRST LIMIT 200",
           "format": "table",
           "rawQuery": true
         }

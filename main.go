@@ -184,7 +184,11 @@ func read(w http.ResponseWriter, r *http.Request, key string) {
 	for _, k := range []string{"project", "release", "name", "version", "identity", "document", "dependency", "id", "parent", "child", "kev", "policy", "cve", "ref", "environment"} {
 		if val := q.Get(k); val != "" {
 			args = append(args, val)
-			filters = append(filters, fmt.Sprintf("t.%s::text=$%d", k, len(args)))
+			if k == "cve" && (key == "findings" || key == "impact") {
+				filters = append(filters, fmt.Sprintf("$%d=ANY(t.cves)", len(args)))
+			} else {
+				filters = append(filters, fmt.Sprintf("t.%s::text=$%d", k, len(args)))
+			}
 		}
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)

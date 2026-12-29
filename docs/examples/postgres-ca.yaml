@@ -1,0 +1,9 @@
+services:
+  deps:
+    environment:
+      PGSSLROOTCERT: /ca.crt
+    volumes: ["./.secrets/server/db.crt:/ca.crt:ro"]
+  grafana:
+    environment:
+      SSL_CERT_FILE: /ca.crt
+    volumes: ["./.secrets/server/db.crt:/ca.crt:ro"]

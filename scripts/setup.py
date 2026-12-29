@@ -1,6 +1,8 @@
+import fcntl
 import hashlib
 import json
 import os
+import re
 import secrets
 import sys
 from pathlib import Path
@@ -8,6 +10,8 @@ from pathlib import Path
 os.umask(0o077)
 root = Path(".secrets")
 root.mkdir(exist_ok=True)
+lock = (root / ".lock").open("a")
+fcntl.flock(lock, fcntl.LOCK_EX)
 server = root / "server"
 server.mkdir(exist_ok=True)
 auth = server / "tokens.json"
@@ -15,7 +19,9 @@ tokens = json.loads(auth.read_text()) if auth.exists() else {}
 
 
 def issue(name, scope):
-    if not name.isidentifier():
+    if not re.fullmatch(r"[a-z][a-z0-9_]{0,62}", name) or any(
+        k != name and k.casefold() == name for k in tokens
+    ):
         raise SystemExit("invalid token name")
     key = secrets.token_hex(32)
     tokens[name] = {"digest": hashlib.sha256(key.encode()).hexdigest(), "scope": scope}

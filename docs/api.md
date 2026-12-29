@@ -22,7 +22,7 @@ make integration-status
 python3 scripts/setup.py revoke shopci
 ```
 
-Each GET report is /api/v1/ followed by the command name. Read tokens see inventory across projects. Upload tokens can only POST /api/v1/sboms for their exact project. Admin adds POST projects, osv and refresh. Repeat issue with the same token name to rotate. Revocation removes the verifier and the local token. The app reloads verifiers per request. Allow bind mount synchronization before checking a change. Use DEPS_URL and DEPS_TOKEN_FILE with python3 scripts/deps.py or make for a remote instance. Local defaults select reader for GET and admin for POST. Keep the admin file off CI hosts.
+Each GET report is /api/v1/ followed by the command name. Read tokens see inventory across projects. Upload tokens can only POST /api/v1/sboms for their exact project. Admin adds POST projects, osv and refresh. Token names are 1–63 lowercase ASCII letters, digits or underscores and start with a letter. Registry changes use POSIX file locking. Repeat issue with the same token name to rotate. Revocation removes the verifier and the local token. The app reloads verifiers per request. Allow bind mount synchronization before checking a change. Use DEPS_URL and DEPS_TOKEN_FILE with python3 scripts/deps.py or make for a remote instance. Local defaults select reader for GET and admin for POST. Keep the admin file off CI hosts.
 
 | GET report | Result |
 |---|---|

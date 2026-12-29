@@ -34,7 +34,13 @@ class Replay(BaseHTTPRequestHandler):
             data = Path("alpine.tar").read_bytes()
         elif path == "/kev":
             entries = [{"cveID": "CVE-2099-9999", "dateAdded": now[:10]}]
-            if Path("updated").exists():
+            entries.extend(
+                {"cveID": f"CVE-2099-{i}", "dateAdded": now[:10]}
+                for i in range(20000, 20100)
+            )
+            if Path("partial").exists():
+                entries.append({"cveID": "invalid", "dateAdded": now[:10]})
+            elif Path("updated").exists():
                 entries.append(
                     {
                         "cveID": "CVE-2099-10001",

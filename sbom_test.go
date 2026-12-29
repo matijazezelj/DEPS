@@ -108,3 +108,14 @@ func TestTIBUncertainty(t *testing.T) {
 		t.Fatal("impossible probability")
 	}
 }
+
+func TestAmbiguousIdentity(t *testing.T) {
+	for _, raw := range []string{
+		`{"bomFormat":"CycloneDX","specVersion":"1.6","components":[{"name":"a","version":"1","verſion":"2"}]}`,
+		`{"spdxVersion":"SPDX-2.3","packages":[{"name":"a","externalRefs":[{"referenceType":"purl","referenceLocator":"pkg:npm/a"},{"referenceType":"purl","referenceLocator":"pkg:npm/b"}]}]}`,
+	} {
+		if _, err := parse(t.Context(), []byte(raw), "", 5, 5); err == nil {
+			t.Error("accepted ambiguous identifiers")
+		}
+	}
+}

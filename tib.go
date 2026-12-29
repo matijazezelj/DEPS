@@ -89,7 +89,7 @@ func (v *intel) validate(kev, epss feedState) error {
 	return nil
 }
 func refresh(ctx context.Context) error {
-	rows, e := db.Query(ctx, "SELECT DISTINCT vulnerability FROM findings WHERE vulnerability LIKE 'CVE-%' ORDER BY 1")
+	rows, e := db.Query(ctx, "SELECT DISTINCT cve FROM findings JOIN cve_aliases USING(vulnerability) ORDER BY 1")
 	if e != nil {
 		return e
 	}
@@ -100,6 +100,7 @@ func refresh(ctx context.Context) error {
 	var updates [][]any
 	status := "ok"
 	var meta map[string]json.RawMessage
+	var snapshot string
 	for {
 		batch := ids[:min(1000, len(ids))]
 		ids = ids[len(batch):]
@@ -107,6 +108,10 @@ func refresh(ctx context.Context) error {
 		if e != nil {
 			return e
 		}
+		if snapshot != "" && snapshot != data.Snapshot {
+			return errInvalid
+		}
+		snapshot = data.Snapshot
 		meta = data.Feeds
 		var kev, epss feedState
 		if json.Unmarshal(meta["kev"], &kev) != nil || json.Unmarshal(meta["epss"], &epss) != nil {
@@ -137,7 +142,17 @@ func refresh(ctx context.Context) error {
 		if _, e = tx.CopyFrom(ctx, pgx.Identifier{"incoming"}, []string{"cve", "kev", "epss", "snapshot", "partial"}, pgx.CopyFromRows(updates)); e != nil {
 			return e
 		}
-		if _, e = tx.Exec(ctx, `INSERT INTO intelligence SELECT cve,kev,epss,now(),snapshot,partial FROM incoming ON CONFLICT(cve) DO UPDATE SET kev=coalesce(excluded.kev,intelligence.kev),epss=coalesce(excluded.epss,intelligence.epss),checked=now(),snapshot=excluded.snapshot,partial=excluded.partial`); e != nil {
+		if _, e = tx.Exec(ctx, `INSERT INTO intelligence(cve,kev,epss,checked,snapshot,partial,kev_checked,epss_checked,kev_snapshot,epss_snapshot)
+ SELECT cve,kev,epss,now(),snapshot,partial,
+ CASE WHEN kev IS NOT NULL THEN now() END, CASE WHEN epss IS NOT NULL THEN now() END,
+ CASE WHEN kev IS NOT NULL THEN snapshot END, CASE WHEN epss IS NOT NULL THEN snapshot END
+ FROM incoming ON CONFLICT(cve) DO UPDATE SET
+ kev=coalesce(excluded.kev,intelligence.kev),epss=coalesce(excluded.epss,intelligence.epss),
+ kev_checked=coalesce(excluded.kev_checked,intelligence.kev_checked),
+ epss_checked=coalesce(excluded.epss_checked,intelligence.epss_checked),
+ kev_snapshot=coalesce(excluded.kev_snapshot,intelligence.kev_snapshot),
+ epss_snapshot=coalesce(excluded.epss_snapshot,intelligence.epss_snapshot),
+ checked=now(),snapshot=excluded.snapshot,partial=excluded.partial`); e != nil {
 			return e
 		}
 		_, e = tx.Exec(ctx, `INSERT INTO integrations(source,status,attempted,last_success,metadata) VALUES('tib',$1,now(),now(),$2) ON CONFLICT(source) DO UPDATE SET status=$1,attempted=now(),last_success=now(),metadata=$2`, status, meta)

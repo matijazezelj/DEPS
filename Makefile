@@ -14,6 +14,7 @@ $(reports):
 test:
 	go test -race ./...
 	go vet ./...
+	python3 -m unittest discover -s tests
 smoke:
 	python3 tests/smoke.py
 sbom:

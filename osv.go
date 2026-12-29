@@ -245,7 +245,7 @@ func importOSV(w http.ResponseWriter, r *http.Request, actor string) {
 		if _, e := tx.Exec(ctx, "INSERT INTO audit(actor,action) VALUES($1,'osv')", actor); e != nil {
 			return e
 		}
-		if _, e := tx.Exec(ctx, `INSERT INTO integrations(source,status,attempted,last_success,metadata) SELECT 'osv','ok',now(),now(),jsonb_build_object('latest_modified',max(modified),'records',count(*),'coverage','partial') FROM advisories ON CONFLICT(source) DO UPDATE SET last_success=now(),attempted=now(),metadata=excluded.metadata`); e != nil {
+		if _, e := tx.Exec(ctx, `INSERT INTO integrations(source,status,attempted,last_success,metadata) SELECT 'osv','ok',now(),now(),jsonb_build_object('latest_modified',max(modified),'records',count(*),'coverage','partial') FROM advisories ON CONFLICT(source) DO UPDATE SET status=excluded.status,last_success=now(),attempted=now(),metadata=excluded.metadata`); e != nil {
 			return e
 		}
 		return rematch(ctx, tx)

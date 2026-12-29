@@ -1,4 +1,5 @@
 import os
+import secrets
 import shutil
 import subprocess
 import sys
@@ -35,7 +36,9 @@ def backup():
         sys.exit("Use the external PostgreSQL operator backup procedure")
     folder = Path("backups")
     folder.mkdir(exist_ok=True)
-    name = folder / datetime.now(UTC).strftime("deps-%Y%m%dT%H%M%SZ.tar.gz")
+    name = folder / datetime.now(UTC).strftime(
+        f"deps-%Y%m%dT%H%M%SZ-{secrets.token_hex(6)}.tar.gz"
+    )
     with tempfile.TemporaryDirectory(dir=folder) as temp:
         dump = Path(temp) / "inventory.dump"
         with dump.open("wb") as f:
@@ -64,7 +67,7 @@ def backup():
                 "migrations",
             ):
                 tar.add(path)
-        archive.replace(name)
+        os.link(archive, name)
     print(name)
 
 

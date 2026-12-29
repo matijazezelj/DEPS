@@ -118,7 +118,8 @@ func checkJSON(ctx context.Context, data []byte, itemLimit, edgeLimit int) error
 				if t == json.Delim('{') {
 					key, e := d.Token()
 					s, ok := key.(string)
-					child = strings.ToLower(s)
+					// encoding/json also folds the long s and Kelvin sign onto ASCII fields.
+					child = strings.ToLower(strings.ToUpper(s))
 					if depth == 0 {
 						switch child {
 						case "bomformat", "specversion", "spdxversion":
@@ -278,6 +279,9 @@ func parse(ctx context.Context, b []byte, hash string, maxItems, maxEdges int) (
 			for _, r := range p.ExternalRefs {
 				switch strings.ToLower(r.ReferenceType) {
 				case "purl":
+					if r.ReferenceLocator == "" || o.PURL != "" && o.PURL != r.ReferenceLocator {
+						return nil, errInvalid
+					}
 					o.PURL = r.ReferenceLocator
 				case "cpe22type", "cpe23type":
 					o.CPE = r.ReferenceLocator

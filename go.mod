@@ -1,4 +1,4 @@
-module github.com/matijazezelj/deps-in-a-box
+module github.com/matijazezelj/DEPS
 
 go 1.27.5
 

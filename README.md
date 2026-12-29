@@ -1,6 +1,6 @@
 # Dependencies in a Box (DEPS)
 
-Self-hosted SBOM inventory, dependency history and local advisory correlation. Target **v0.1.0**, development build. Run one Go application, PostgreSQL, VictoriaMetrics and Grafana with Docker Compose. No account, external vulnerability lookup, Docker socket or Kubernetes cluster is required.
+Self-hosted SBOM inventory, dependency history and local advisory correlation. **v0.1.0**. Run one Go application, PostgreSQL, VictoriaMetrics and Grafana with Docker Compose. No account, external vulnerability lookup, Docker socket or Kubernetes cluster is required.
 
 [Quick start](#quick-start) · [API and CLI](docs/api.md) · [Architecture](docs/adr-001.md) · [Operations](docs/operations.md) · [Security](SECURITY.md) · [Verification](docs/verification.md)
 
@@ -23,7 +23,7 @@ make impact PACKAGE=paper
 
 Open [Grafana](http://127.0.0.1:13440) as admin using GRAFANA_PASSWORD from the local .env file. Allow a few seconds for dashboard provisioning. Synthetic fixtures contain a cycle, an upgrade, a removed relationship and a licence change. For an isolated demo only, run make osv FILE=tests/osv.json then make impact CVE=CVE-2099-10001. This advisory is synthetic. The application starts with **no advisory dataset**. Empty findings do not establish safety.
 
-For a real software inventory, install Syft and Go 1.27.5 locally. Run make sbom then make import PROJECT=deps VERSION=0.1.0-dev FILE=bin/deps.cdx.json. This scans the compiled application. Compose services have their own software and licences.
+For a real software inventory, install Syft and Go 1.27.5 locally. Run make sbom then make import PROJECT=deps VERSION=0.1.0 FILE=bin/deps.cdx.json. This scans the compiled application. Compose services have their own software and licences.
 
 ## Architecture
 

@@ -256,7 +256,7 @@
             "type": "grafana-postgresql-datasource",
             "uid": "deps-inventory"
           },
-          "rawSql": "SELECT vulnerability,project,release,name,version,severity,kev,epss,percentile,fixes,intelligence_stale,round(extract(epoch from now()-first_seen)/86400,1) AS days_open FROM exposure WHERE (project=${project:sqlstring} OR ${project:sqlstring}='') ORDER BY kev DESC NULLS LAST,epss DESC NULLS LAST,first_seen LIMIT 200",
+          "rawSql": "SELECT vulnerability,project,release,name,version,severity,kev,kev_cve,epss,epss_cve,percentile,fixes,intelligence_stale,round(extract(epoch from now()-first_seen)/86400,1) AS days_open FROM exposure WHERE (project=${project:sqlstring} OR ${project:sqlstring}='') ORDER BY kev DESC NULLS LAST,epss DESC NULLS LAST,first_seen LIMIT 200",
           "format": "table",
           "rawQuery": true
         }
@@ -334,7 +334,7 @@
             "type": "grafana-postgresql-datasource",
             "uid": "deps-inventory"
           },
-          "rawSql": "SELECT DISTINCT vulnerability,date_added,ransomware,guidance,checked,intelligence_stale FROM exposure WHERE (project=${project:sqlstring} OR ${project:sqlstring}='') AND kev ORDER BY date_added DESC LIMIT 100",
+          "rawSql": "SELECT DISTINCT vulnerability,kev_cve,date_added,ransomware,guidance,kev_checked,intelligence_stale FROM exposure WHERE (project=${project:sqlstring} OR ${project:sqlstring}='') AND kev ORDER BY date_added DESC LIMIT 100",
           "format": "table",
           "rawQuery": true
         }

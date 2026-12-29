@@ -9,7 +9,7 @@ make up
 make test
 ISOLATED=yes make smoke
 make sbom
-make import FILE=bin/deps.cdx.json PROJECT=deps VERSION=0.1.0-dev
+make import FILE=bin/deps.cdx.json PROJECT=deps VERSION=0.1.0
 make import FILE=tests/one.json PROJECT=shop VERSION=one
 make import FILE=tests/two.json PROJECT=shop VERSION=two
 make diff PROJECT=shop FROM=one TO=two
@@ -43,7 +43,7 @@ make observations
 lab_compose up -d --build tib deps
 ```
 
-Wait for TIB's first successful sync in the collector log. Check make refresh and make findings PROJECT=shop JSON=true. Verify EPSS 0.87 and KEV false for the synthetic CVE. Run touch .lab/fixture/updated and lab_compose restart tib. Wait for publication then repeat the refresh. Expect KEV true on the same document. Stop tib, observe a 503 from refresh and confirm retained stale data. Restart tib, refresh and check freshness. Stop deps, restart vib, confirm pending files under .lab/sboms/.deps then restart deps. Check the VIB retry log after one minute. Never connect this test feed to production.
+Wait for TIB's first successful sync in the collector log. Check make refresh and make findings PROJECT=shop JSON=true. Verify EPSS 0.87 and KEV false for the synthetic CVE. Run touch .lab/fixture/updated and lab_compose restart tib. Wait for publication then repeat the refresh. Expect KEV true on the same document. Run TEST_TIB=yes ISOLATED=yes make smoke to check secondary CVE enrichment. Create .lab/fixture/partial, restart tib, wait for the next publication, then run make refresh. For CVE-2099-10001 the stale KEV positive should retain its earlier kev_checked and kev_snapshot while epss_checked advances. Remove the partial marker and repeat the restart and refresh to restore completeness. Stop tib, observe a 503 from refresh and confirm retained stale data. Restart tib, refresh and check freshness. Stop deps, restart vib, confirm pending files under .lab/sboms/.deps then restart deps. Check the VIB retry log after one minute. Never connect this test feed to production.
 
 Use XIB shared/README.md and the sample registration. Supply DEPS PostgreSQL and metrics hostnames postgres and metrics, plus vib-vm and tib-vm on the disposable network. Set the report password and a generated Grafana admin password through the separate environment file. Point GRAFANA at the loopback shared server and run tests/grafana.py with MIN_BOARDS=10 using the lab admin password. Run the composer tests and reconcile twice. Test make backup and the isolated restore in [operations](operations.md). Stop the shared Grafana before removing the lab network.
 
