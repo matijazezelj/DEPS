@@ -34,7 +34,7 @@
             "type": "grafana-postgresql-datasource",
             "uid": "deps-inventory"
           },
-          "rawSql": "SELECT i.name,i.version,i.purl,i.ecosystem,i.supplier,i.dependency,h.projects,h.first_observed,h.last_observed,\n (SELECT string_agg(expression,', ') FROM licenses l WHERE l.document=i.document AND l.ref=i.ref) AS licences,\n (SELECT count(*) FROM exposure f WHERE f.document=i.document AND f.ref=i.ref) AS findings\n FROM inventory i JOIN component_history h USING(identity,version) WHERE (project=${project:sqlstring} OR ${project:sqlstring}='') AND (name=${component:sqlstring} OR ${component:sqlstring}='') ORDER BY i.name,i.document DESC LIMIT 150",
+          "rawSql": "SELECT i.name,i.identity,i.version,i.purl,i.ecosystem,i.supplier,i.dependency,h.projects,h.first_observed,h.last_observed,\n (SELECT string_agg(expression,', ') FROM licenses l WHERE l.document=i.document AND l.ref=i.ref) AS licences,\n (SELECT count(*) FROM exposure f WHERE f.document=i.document AND f.ref=i.ref) AS findings\n FROM inventory i JOIN component_history h USING(identity,version) WHERE (project=${project:sqlstring} OR ${project:sqlstring}='') AND (name=${component:sqlstring} OR ${component:sqlstring}='') AND (i.identity=${identity:sqlstring} OR ${identity:sqlstring}='') ORDER BY i.name,i.document DESC LIMIT 150",
           "format": "table",
           "rawQuery": true
         }
@@ -58,7 +58,7 @@
                 "value": [
                   {
                     "title": "Affected projects",
-                    "url": "/d/deps-explorer?var-component=${__value.raw:percentencode}"
+                    "url": "/d/deps-explorer?var-identity=${__data.fields.identity:percentencode}"
                   }
                 ]
               }
@@ -91,7 +91,7 @@
             "type": "grafana-postgresql-datasource",
             "uid": "deps-inventory"
           },
-          "rawSql": "SELECT project,release,name,version,o.kind AS evidence,source,environment,image,host,platform,observed FROM inventory LEFT JOIN observations o USING(document) WHERE (project=${project:sqlstring} OR ${project:sqlstring}='') AND (name=${component:sqlstring} OR ${component:sqlstring}='') ORDER BY observed DESC NULLS LAST,project,document,ref,evidence,source,platform LIMIT 200",
+          "rawSql": "SELECT project,release,name,version,o.kind AS evidence,source,environment,image,host,platform,observed FROM inventory LEFT JOIN observations o USING(document) WHERE (project=${project:sqlstring} OR ${project:sqlstring}='') AND (name=${component:sqlstring} OR ${component:sqlstring}='') AND (identity=${identity:sqlstring} OR ${identity:sqlstring}='') ORDER BY observed DESC NULLS LAST,project,document,ref,evidence,source,platform LIMIT 200",
           "format": "table",
           "rawQuery": true
         }
@@ -130,7 +130,7 @@
             "type": "grafana-postgresql-datasource",
             "uid": "deps-inventory"
           },
-          "rawSql": "SELECT i.project,i.release,i.name AS parent,child.name AS dependency,child.version FROM inventory i JOIN edges e ON i.document=e.document AND i.ref=e.parent JOIN inventory child ON child.document=e.document AND child.ref=e.child WHERE (i.project=${project:sqlstring} OR ${project:sqlstring}='') AND (i.name=${component:sqlstring} OR ${component:sqlstring}='') ORDER BY i.document DESC,i.name LIMIT 200",
+          "rawSql": "SELECT i.project,i.release,i.name AS parent,child.name AS dependency,child.version FROM inventory i JOIN edges e ON i.document=e.document AND i.ref=e.parent JOIN inventory child ON child.document=e.document AND child.ref=e.child WHERE (i.project=${project:sqlstring} OR ${project:sqlstring}='') AND (i.name=${component:sqlstring} OR ${component:sqlstring}='') AND (i.identity=${identity:sqlstring} OR ${identity:sqlstring}='') ORDER BY i.document DESC,i.name LIMIT 200",
           "format": "table",
           "rawQuery": true
         }
@@ -165,6 +165,16 @@
         "name": "component",
         "type": "textbox",
         "label": "Component",
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "query": ""
+      },
+      {
+        "name": "identity",
+        "type": "textbox",
+        "label": "Exact package identity",
         "current": {
           "text": "",
           "value": ""

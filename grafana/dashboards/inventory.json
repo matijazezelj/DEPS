@@ -315,7 +315,7 @@
             "type": "grafana-postgresql-datasource",
             "uid": "deps-inventory"
           },
-          "rawSql": "SELECT project,name AS component,coalesce(nullif(version,''),'Missing') AS installed,\n catalogue AS \"Newer available\",as_of AS \"Catalogue date\",newer_observed AS \"Seen elsewhere\",\n versions AS \"Versions\",projects AS \"Projects\",CASE WHEN unknown_licence THEN 'Unknown' ELSE 'Reported' END AS licence\nFROM dependency_freshness WHERE (project=${project:sqlstring} OR ${project:sqlstring}='')\nORDER BY (catalogue ~ '^v?[0-9]') DESC,(newer_observed IS NOT NULL) DESC,versions DESC NULLS LAST,\n (version='') DESC,unknown_licence DESC,project,name,identity,version LIMIT 200",
+          "rawSql": "SELECT project,name AS component,identity,coalesce(nullif(version,''),'Missing') AS installed,\n catalogue AS \"Newer available\",as_of AS \"Catalogue date\",newer_observed AS \"Seen elsewhere\",\n versions AS \"Versions\",projects AS \"Projects\",CASE WHEN unknown_licence THEN 'Unknown' ELSE 'Reported' END AS licence\nFROM dependency_freshness WHERE (project=${project:sqlstring} OR ${project:sqlstring}='')\nORDER BY (catalogue ~ '^v?[0-9]') DESC,(newer_observed IS NOT NULL) DESC,versions DESC NULLS LAST,\n (version='') DESC,unknown_licence DESC,project,name,identity,version LIMIT 200",
           "format": "table",
           "rawQuery": true
         }
@@ -342,7 +342,7 @@
                 "value": [
                   {
                     "title": "Open Component Explorer",
-                    "url": "/d/deps-explorer?var-component=${__value.raw:percentencode}"
+                    "url": "/d/deps-explorer?var-identity=${__data.fields.identity:percentencode}"
                   }
                 ]
               }
@@ -367,12 +367,12 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "component"
+              "options": "identity"
             },
             "properties": [
               {
                 "id": "custom.width",
-                "value": 246
+                "value": 240
               }
             ]
           },

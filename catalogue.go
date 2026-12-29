@@ -38,7 +38,7 @@ func catalogueRows(ctx context.Context, b []byte) ([][]any, error) {
 		p.Version = ""
 		id := p.String()
 		sv := semVersion(p.Type, version)
-		if sv == "" || semver.Prerelease(sv) != "" || seen[id] || strings.ContainsAny(id, "\x00\n\r") {
+		if len(id) > 1024 || sv == "" || semver.Prerelease(sv) != "" || seen[id] || strings.ContainsAny(id, "\x00\n\r") {
 			return nil, errInvalid
 		}
 		seen[id] = true

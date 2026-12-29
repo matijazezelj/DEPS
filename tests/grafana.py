@@ -30,6 +30,7 @@ for d in boards:
                 t["rawSql"] = (
                     t["rawSql"]
                     .replace("${project:sqlstring}", "''")
+                    .replace("${identity:sqlstring}", "''")
                     .replace("${component:sqlstring}", "''")
                     .replace("${document:sqlstring}", "''")
                 )
@@ -68,6 +69,7 @@ if os.getenv("CHECK_EVIDENCE") == "yes":
     query["rawSql"] = (
         query["rawSql"]
         .replace("${project:sqlstring}", "'evidence-test'")
+        .replace("${identity:sqlstring}", "''")
         .replace("${component:sqlstring}", "'binder'")
     )
     response = s.post(
@@ -112,11 +114,31 @@ if os.getenv("CHECK_EVIDENCE") == "yes":
             sum(summary[k] for k in ("roots", "direct", "transitive", "unknown"))
             == total
         )
-    rows = {r["component"]: r for r in inventory_rows(9, "fresh-old")}
-    paper = rows["paper"]
+    scoped = inventory_rows(9, "fresh-scoped")
+    assert len(scoped) == 2 and {r["component"] for r in scoped} == {"core"}
+    assert {r["identity"]: r["Newer available"] for r in scoped} == {
+        "pkg:npm/%40team-a/core": "2.0.0",
+        "pkg:npm/%40team-b/core": "Unknown",
+    }
+    identity = "pkg:npm/%40team-a/core"
+    query = explorer["panels"][0]["targets"][0].copy()
+    query["rawSql"] = (
+        query["rawSql"]
+        .replace("${project:sqlstring}", "''")
+        .replace("${component:sqlstring}", "''")
+        .replace("${identity:sqlstring}", f"'{identity}'")
+    )
+    response = s.post(g + "/api/ds/query", json={"queries": [query]})
+    response.raise_for_status()
+    frame = response.json()["results"]["A"]["frames"][0]
+    fields = [f["name"] for f in frame["schema"]["fields"]]
+    assert frame["data"]["values"][fields.index("identity")] == [identity]
+    print("PASS freshness and Explorer distinguish scoped packages with the same name")
+    rows = {r["identity"]: r for r in inventory_rows(9, "fresh-old")}
+    paper = rows["pkg:npm/paper"]
     assert paper["Newer available"] == "1.10.0" and paper["Seen elsewhere"] == "1.1.0"
     assert paper["Versions"] == 2 and paper["Projects"] >= 2
-    assert rows["ink"]["Newer available"] == "No newer listed"
+    assert rows["pkg:npm/ink"]["Newer available"] == "No newer listed"
     dual = inventory_rows(9, "fresh-dual")
     assert len(dual) == 2 and all(
         row["Newer available"] == "Unknown"
@@ -125,7 +147,8 @@ if os.getenv("CHECK_EVIDENCE") == "yes":
         for row in dual
     )
     assert (
-        rows["shop"]["installed"] == "Missing" and rows["shop"]["licence"] == "Unknown"
+        rows["pkg:npm/shop"]["installed"] == "Missing"
+        and rows["pkg:npm/shop"]["licence"] == "Unknown"
     )
     source = inventory_rows(8, "fresh-old")[0]
     gaps = inventory_rows(10, "fresh-old", source["document"])

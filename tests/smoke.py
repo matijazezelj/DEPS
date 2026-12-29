@@ -161,4 +161,9 @@ dual = {
     ],
 }
 request("sboms?project=fresh-dual&release=one", json.dumps(dual).encode())
+dual["components"] = [
+    {"name": "core", "bom-ref": team, "purl": f"pkg:npm/%40{team}/core@1.0.0"}
+    for team in ("team-a", "team-b")
+]
+request("sboms?project=fresh-scoped&release=one", json.dumps(dual).encode())
 print("PASS operator catalogue scope and invalid or older replacement rejection")
