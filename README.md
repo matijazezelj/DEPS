@@ -8,6 +8,8 @@ Self-hosted SBOM inventory, dependency history and local advisory correlation. *
 
 ## Quick start
 
+**Already running PostgreSQL 18?** Before starting a checkout that uses PostgreSQL 19, follow the [database migration procedure](docs/operations.md#postgresql-18-to-19). Keep the existing Compose project and volume. A direct image swap will fail.
+
 Use a non-root account on Linux or macOS with Docker Compose v2+, Make, Python 3.11+ and free loopback ports 18440 and 13440. From the repository root run
 
 ```sh

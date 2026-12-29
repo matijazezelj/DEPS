@@ -50,3 +50,9 @@ Use XIB shared/README.md and the sample registration. Supply DEPS PostgreSQL and
 ## Scale check
 
 Run ISOLATED=yes API_PORT=18442 python3 tests/benchmark.py against a separate empty disposable stack on that port. It creates star graphs, uploads repeat documents and changes dependency versions from 1.0.0 to 1.10.0 in the second release. Use docker stats, pg_database_size and VictoriaMetrics /api/v1/label/__name__/values on the test network for samples. Timing is wall-clock at the HTTP client. Keep benchmarking separate from the demonstration inventory. Only explicitly discard volumes after verifying the project names and that the data is disposable.
+
+## PostgreSQL major upgrade
+
+In the disposable checkout after `make setup`, install the same Python requests dependency used in CI. Run `ISOLATED=yes bash tests/migrate-postgres.sh`. The test uses a random Compose project, ports 18449 and 13449 by default, and the checkout's test credentials. It removes its own volumes on exit. Use a dedicated checkout with synthetic credentials only.
+
+The test loads PostgreSQL 18, injects a grant to a role absent on 19, and checks that the failed restore publishes no tables. It restarts 18, compares document hashes, removes the test grant and retries. It verifies database version, retained source, repeat execution, downgrade refusal, container recreation, Grafana queries, writes and backup. Before the base image switches to 19, the target comes from the pinned test override. Once the base uses 19 the test exercises that image directly.

@@ -24,5 +24,7 @@ jobs:
           make backup
           python3 -m pip install requests==2.34.2
           CHECK_EVIDENCE=yes python3 tests/grafana.py
+      - name: Test PostgreSQL migration and rollback
+        run: ISOLATED=yes bash tests/migrate-postgres.sh
       - if: always()
         run: docker compose down -v
