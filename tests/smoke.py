@@ -137,8 +137,8 @@ for kind in ("build", "kubernetes"):
         + "a" * 64
         + "&source=fixture&host=cluster&image=sample&observed=2026-01-01T00:00:00Z&kind="
         + kind,
-        fixture("one"),
+        fixture("one").replace(b"paper", b"binder"),
     )
-observed = request("impact?project=evidence-test&name=ink")
+observed = request("impact?project=evidence-test&name=binder")
 assert {row["evidence"] for row in observed} == {"build", "kubernetes"}, observed
 print("PASS build and runtime evidence with coinciding timestamps")

@@ -91,7 +91,7 @@
             "type": "grafana-postgresql-datasource",
             "uid": "deps-inventory"
           },
-          "rawSql": "SELECT project,release,name,version,evidence,source,environment,image,host,platform,observed FROM impact WHERE (project=${project:sqlstring} OR ${project:sqlstring}='') AND (name=${component:sqlstring} OR ${component:sqlstring}='') ORDER BY observed DESC NULLS LAST,project,document,ref,evidence,source,platform LIMIT 200",
+          "rawSql": "SELECT project,release,name,version,o.kind AS evidence,source,environment,image,host,platform,observed FROM inventory LEFT JOIN observations o USING(document) WHERE (project=${project:sqlstring} OR ${project:sqlstring}='') AND (name=${component:sqlstring} OR ${component:sqlstring}='') ORDER BY observed DESC NULLS LAST,project,document,ref,evidence,source,platform LIMIT 200",
           "format": "table",
           "rawQuery": true
         }

@@ -67,7 +67,7 @@ if os.getenv("CHECK_EVIDENCE") == "yes":
     query["rawSql"] = (
         query["rawSql"]
         .replace("${project:sqlstring}", "'evidence-test'")
-        .replace("${component:sqlstring}", "'ink'")
+        .replace("${component:sqlstring}", "'binder'")
     )
     response = s.post(
         g + "/api/ds/query", json={"queries": [query], "from": "now-1h", "to": "now"}
@@ -80,6 +80,6 @@ if os.getenv("CHECK_EVIDENCE") == "yes":
             frame["schema"]["fields"], frame["data"]["values"], strict=True
         )
     }
-    assert set(columns["evidence"]) == {"build", "kubernetes"}
+    assert sorted(columns["evidence"]) == ["build", "kubernetes"], columns["evidence"]
     assert set(columns["source"]) == {"fixture"}
     print("PASS Component Explorer distinguishes build and Kubernetes observations")
