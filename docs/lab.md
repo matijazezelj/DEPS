@@ -9,7 +9,7 @@ make up
 make test
 ISOLATED=yes make smoke
 make sbom
-make import FILE=bin/deps.cdx.json PROJECT=deps VERSION=0.1.0
+make import FILE=bin/deps.cdx.json PROJECT=deps VERSION=0.1.1
 make import FILE=tests/one.json PROJECT=shop VERSION=one
 make import FILE=tests/two.json PROJECT=shop VERSION=two
 make diff PROJECT=shop FROM=one TO=two
@@ -49,4 +49,4 @@ Use XIB shared/README.md and the sample registration. Supply DEPS PostgreSQL and
 
 ## Scale check
 
-Run ISOLATED=yes API_PORT=18442 python3 tests/benchmark.py against a separate empty disposable stack on that port. It creates star graphs, uploads repeat documents and shares versions across releases. Use docker stats, pg_database_size and VictoriaMetrics /api/v1/label/__name__/values on the test network for samples. Timing is wall-clock at the HTTP client. Keep benchmarking separate from the demonstration inventory. Only explicitly discard volumes after verifying the project names and that the data is disposable.
+Run ISOLATED=yes API_PORT=18442 python3 tests/benchmark.py against a separate empty disposable stack on that port. It creates star graphs, uploads repeat documents and changes dependency versions from 1.0.0 to 1.10.0 in the second release. Use docker stats, pg_database_size and VictoriaMetrics /api/v1/label/__name__/values on the test network for samples. Timing is wall-clock at the HTTP client. Keep benchmarking separate from the demonstration inventory. Only explicitly discard volumes after verifying the project names and that the data is disposable.

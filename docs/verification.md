@@ -1,3 +1,13 @@
+# v0.1.1 assessment · 29 December 2026
+
+The patch was tested on isolated ARM64 Docker Desktop installations. The [inventory](evidence/inventory-freshness.png) and [gap details](evidence/inventory-gaps.png) screenshots show the release binary alongside synthetic projects and a synthetic release catalogue.
+
+* A separate agent held the first candidate because two npm scopes with the same package name led to the same Explorer search. The review also identified an inconsistent canonical identity length limit. A second agent verified the corrections at 81cbf1a and cleared the hold. Live browser checks followed both scoped package links and both kinds of gap link. CI checks the link template and filtered query results.
+* Restoring a v0.1.0 backup and running make update retained all 13 gaps across seven documents. A clean v0.1.1 installation passed smoke tests and a backup restore with all 18 gaps across 15 documents. All 44 Grafana queries passed after restore and after a standalone Grafana restart.
+* The changing-version benchmark reproduced a PostgreSQL shared memory failure at the previous 64 MiB container limit. Only the original release remained. With 256 MiB the second 100,000-component snapshot succeeded in 9.86 seconds. Across 222,089 occurrences, all 42 gaps reconciled across 29 documents and [44 dashboard queries](evidence/queries-v0.1.1.txt) took 4.476 seconds in one run. These figures describe a synthetic workload.
+* Go race tests, vet, Staticcheck, gosec, govulncheck, Ruff, module checks, OpenAPI validation, secret scanning and an amd64 cross-build passed. Syft produced the [CycloneDX SBOM](evidence/deps-v0.1.1-linux-arm64.cdx.json) from the Linux ARM64 application binary, SHA-256 `7cf9c79ba79069b272de1f8eaa3ca30ea2b77991a92b27ca36f066d751c5bfb2`. Import reported four metadata gaps, including the differing Go standard library version strings `go1.27.5` and `1.27.5`. The inventory excludes the other service images.
+* This patch retested standalone Grafana. The shared, external, VIB and TIB results below belong to v0.1.0. Catalogue ordering covers stable three-part Go and npm releases only. Back up before applying migration 7, which re-parses stored snapshots with gaps during startup. See [recovery](operations.md) and [catalogue management](api.md#release-catalogue).
+
 # v0.1.0 assessment · 29 December 2026
 
 **Single-instance source release.** The DEPS application works independently with its own PostgreSQL, VictoriaMetrics and Grafana. The integration demonstration used separate local sibling changes and controlled data. No production service was migrated. See [final verification output](evidence/release.txt), [reproduction steps](lab.md) and [ownership decision](adr-001.md).

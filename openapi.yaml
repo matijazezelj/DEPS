@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Dependencies in a Box
-  version: 0.1.0
+  version: 0.1.1
 security:
 - bearer: []
 paths:

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "product": "deps",
   "name": "Dependencies",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "datasources": {
     "deps-metrics": "prometheus",
     "deps-inventory": "postgres"

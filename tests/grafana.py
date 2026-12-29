@@ -115,6 +115,15 @@ if os.getenv("CHECK_EVIDENCE") == "yes":
             == total
         )
     scoped = inventory_rows(9, "fresh-scoped")
+    assert any(
+        link["url"]
+        == "/d/deps-explorer?var-identity=${__data.fields.identity:percentencode}"
+        for field in panels[9]["fieldConfig"]["overrides"]
+        if field["matcher"]["options"] == "component"
+        for prop in field["properties"]
+        if prop["id"] == "links"
+        for link in prop["value"]
+    )
     assert len(scoped) == 2 and {r["component"] for r in scoped} == {"core"}
     assert {r["identity"]: r["Newer available"] for r in scoped} == {
         "pkg:npm/%40team-a/core": "2.0.0",
@@ -132,7 +141,7 @@ if os.getenv("CHECK_EVIDENCE") == "yes":
     response.raise_for_status()
     frame = response.json()["results"]["A"]["frames"][0]
     fields = [f["name"] for f in frame["schema"]["fields"]]
-    assert frame["data"]["values"][fields.index("identity")] == [identity]
+    assert set(frame["data"]["values"][fields.index("identity")]) == {identity}
     print("PASS freshness and Explorer distinguish scoped packages with the same name")
     rows = {r["identity"]: r for r in inventory_rows(9, "fresh-old")}
     paper = rows["pkg:npm/paper"]

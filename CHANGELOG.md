@@ -1,9 +1,11 @@
 # Changelog
 
-## Unreleased
+## v0.1.1 · 2026-12-29
 
 - Reconcile all dependency depths with the inventory total. Link project and import gap counts to individual reasons.
 - Compare the latest imports with an optional offline Go and npm release catalogue. Show higher versions observed in other SBOMs separately. Migration 7 adds reporting views and reconstructs gap details.
+- Keep exact package identity when opening Component Explorer, including packages that share a display name.
+- Wait for standalone Grafana's health endpoint during Compose startup. Raise the PostgreSQL shared memory limit to 256 MiB for large version changes.
 
 ## v0.1.0 · 2026-12-29
 

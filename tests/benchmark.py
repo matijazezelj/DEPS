@@ -68,6 +68,6 @@ for size in (1000, 10000, 100000):
     assert request(path, data)["duplicate"]
     assert request(f"paths?project=bench{size}&name=pkg99")[0]["depth"] == 1
     assert request(f"edges?child=99&document={result['document']}")
-    request(path[:-1] + "2", data)
+    request(path[:-1] + "2", data.replace(b"1.0.0", b"1.10.0"))
 request("osv", Path("tests/osv.json").read_bytes().replace(b"paper", b"pkg99"))
 assert request("impact?cve=CVE-2099-10001")
