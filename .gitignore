@@ -1,0 +1,7 @@
+.lab/
+.env
+.secrets/
+backups/
+bin/
+__pycache__/
+*.tmp
