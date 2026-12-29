@@ -59,3 +59,27 @@ for d in boards:
             print(d["uid"], p["title"], len(f), "frames")
 
 print(count, "queries verified in", round(time.perf_counter() - start, 3), "seconds")
+
+if os.getenv("CHECK_EVIDENCE") == "yes":
+    explorer = get("/api/dashboards/uid/deps-explorer")["dashboard"]
+    panel = next(p for p in explorer["panels"] if p["id"] == 2)
+    query = panel["targets"][0]
+    query["rawSql"] = (
+        query["rawSql"]
+        .replace("${project:sqlstring}", "'evidence-test'")
+        .replace("${component:sqlstring}", "'ink'")
+    )
+    response = s.post(
+        g + "/api/ds/query", json={"queries": [query], "from": "now-1h", "to": "now"}
+    )
+    response.raise_for_status()
+    frame = response.json()["results"]["A"]["frames"][0]
+    columns = {
+        field["name"]: values
+        for field, values in zip(
+            frame["schema"]["fields"], frame["data"]["values"], strict=True
+        )
+    }
+    assert set(columns["evidence"]) == {"build", "kubernetes"}
+    assert set(columns["source"]) == {"fixture"}
+    print("PASS Component Explorer distinguishes build and Kubernetes observations")

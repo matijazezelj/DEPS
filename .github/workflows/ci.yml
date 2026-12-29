@@ -23,6 +23,6 @@ jobs:
           ISOLATED=yes make smoke
           make backup
           python3 -m pip install requests==2.34.2
-          python3 tests/grafana.py
+          CHECK_EVIDENCE=yes python3 tests/grafana.py
       - if: always()
         run: docker compose down -v

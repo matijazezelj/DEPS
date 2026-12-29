@@ -73,7 +73,7 @@
     {
       "id": 2,
       "type": "table",
-      "title": "Affected projects and deployment observations",
+      "title": "Projects and reported observations",
       "gridPos": {
         "x": 0,
         "y": 8,
@@ -91,7 +91,7 @@
             "type": "grafana-postgresql-datasource",
             "uid": "deps-inventory"
           },
-          "rawSql": "SELECT project,release,name,version,environment,image,host,observed FROM impact WHERE (project=${project:sqlstring} OR ${project:sqlstring}='') AND (name=${component:sqlstring} OR ${component:sqlstring}='') ORDER BY observed DESC NULLS LAST,project LIMIT 200",
+          "rawSql": "SELECT project,release,name,version,evidence,source,environment,image,host,platform,observed FROM impact WHERE (project=${project:sqlstring} OR ${project:sqlstring}='') AND (name=${component:sqlstring} OR ${component:sqlstring}='') ORDER BY observed DESC NULLS LAST,project,document,ref,evidence,source,platform LIMIT 200",
           "format": "table",
           "rawQuery": true
         }

@@ -130,3 +130,15 @@ if os.getenv("TEST_TIB") == "yes":
     assert match["kev"] and match["kev_cve"] == "CVE-2099-9999", match
     print("PASS TIB enrichment includes secondary CVEs and excludes malformed IDs")
 print("PASS alias impact and findings retain one occurrence")
+
+for kind in ("build", "kubernetes"):
+    request(
+        "sboms?project=evidence-test&release=sha256:"
+        + "a" * 64
+        + "&source=fixture&host=cluster&image=sample&observed=2026-01-01T00:00:00Z&kind="
+        + kind,
+        fixture("one"),
+    )
+observed = request("impact?project=evidence-test&name=ink")
+assert {row["evidence"] for row in observed} == {"build", "kubernetes"}, observed
+print("PASS build and runtime evidence with coinciding timestamps")

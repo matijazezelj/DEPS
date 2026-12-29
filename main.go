@@ -143,7 +143,7 @@ var reports = map[string]string{
 	"vulnerabilities":    "SELECT id,modified,withdrawn,body->'aliases' aliases,received FROM advisories ORDER BY id",
 	"findings":           "SELECT * FROM exposure ORDER BY kev DESC NULLS LAST,epss DESC NULLS LAST,vulnerability,document,ref",
 	"finding-history":    "SELECT * FROM finding_history ORDER BY recorded DESC,document,ref,vulnerability",
-	"impact":             "SELECT *,dependency_path(document,ref) path FROM impact ORDER BY project,release,document,ref,vulnerability,observed,source,environment,host,image",
+	"impact":             "SELECT *,dependency_path(document,ref) path FROM impact ORDER BY project,release,document,ref,vulnerability,observed,source,environment,host,image,evidence,platform",
 	"integration-status": "SELECT * FROM integration_status ORDER BY source",
 	"exposure-changes":   "SELECT * FROM exposure_changes ORDER BY id,vulnerability,identity,change",
 
@@ -159,7 +159,7 @@ var reports = map[string]string{
 	"releases":     "SELECT * FROM snapshots ORDER BY id DESC",
 	"components":   "SELECT *,CASE WHEN identity LIKE 'local:%' OR version='' THEN 'identity gap' WHEN ecosystem NOT IN ('npm','golang','pypi','cargo','maven','gem') OR position('?' in identity)>0 OR position('#' in identity)>0 THEN 'unsupported' WHEN ecosystem IN ('npm','golang') THEN 'partial local ranges' ELSE 'explicit versions only' END matching FROM inventory ORDER BY document DESC,ref",
 	"imports":      "SELECT * FROM jobs ORDER BY id DESC",
-	"observations": "SELECT * FROM observations ORDER BY observed DESC,document,source,environment,host,image",
+	"observations": "SELECT * FROM observations ORDER BY observed DESC,document,source,environment,host,image,kind,platform",
 }
 
 func read(w http.ResponseWriter, r *http.Request, key string) {
