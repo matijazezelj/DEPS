@@ -1,14 +1,23 @@
+# Let routine releases age for a week. Security updates bypass the cooldown.
 version: 2
 updates:
   - package-ecosystem: gomod
     directory: /
     schedule: {interval: weekly}
+    cooldown:
+      default-days: 7
   - package-ecosystem: docker
     directory: /
     schedule: {interval: weekly}
+    cooldown:
+      default-days: 7
   - package-ecosystem: docker-compose
     directory: /
     schedule: {interval: weekly}
+    cooldown:
+      default-days: 7
   - package-ecosystem: github-actions
     directory: /
     schedule: {interval: weekly}
+    cooldown:
+      default-days: 7
