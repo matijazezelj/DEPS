@@ -1,18 +1,18 @@
 services:
   sample:
-    image: alpine:3.18.0
+    image: alpine:3.18.0@sha256:02bb6f428431fbc2809c5d1b41eab5a68350194fb508869a33cb1af4444c9b11
     command: sleep 36000
   fixture:
-    image: python:3.12-alpine
+    image: python:3.12-alpine@sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc
     working_dir: /data
     volumes: ["./tests/fixture.py:/fixture.py:ro","./.lab/fixture:/data:ro"]
     command: python /fixture.py
   vib-vm:
-    image: victoriametrics/victoria-metrics:v1.159.0
+    image: victoriametrics/victoria-metrics:v1.159.0@sha256:96d3d5b7f49e031b9fab57f4972ac792486fa0efa562bcc3b3113dffb6e1ea14
     volumes: ["vibdata:/storage"]
     command: ["-storageDataPath=/storage"]
   tib-vm:
-    image: victoriametrics/victoria-metrics:v1.159.0
+    image: victoriametrics/victoria-metrics:v1.159.0@sha256:96d3d5b7f49e031b9fab57f4972ac792486fa0efa562bcc3b3113dffb6e1ea14
     volumes: ["tibmetrics:/storage"]
     command: ["-storageDataPath=/storage"]
   vib:

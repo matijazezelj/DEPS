@@ -1,0 +1,753 @@
+openapi: 3.1.0
+info:
+  title: Dependencies in a Box
+  version: 0.1.0-dev
+security:
+- bearer: []
+paths:
+  /healthz:
+    get:
+      security: []
+      responses:
+        '200':
+          description: Plain text
+        '503':
+          description: Unavailable
+  /readyz:
+    get:
+      security: []
+      responses:
+        '200':
+          description: Plain text
+        '503':
+          description: Unavailable
+  /metrics:
+    get:
+      security: []
+      responses:
+        '200':
+          description: Plain text
+        '503':
+          description: Unavailable
+  /api/v1/sboms:
+    post:
+      summary: Import raw JSON with project upload or admin scope
+      parameters:
+      - name: project
+        schema: &id001
+          type: string
+        in: query
+        required: true
+      - name: release
+        schema: &id002
+          type: string
+        in: query
+        required: true
+      - $ref: '#/components/parameters/group'
+      - $ref: '#/components/parameters/source'
+      - $ref: '#/components/parameters/environment'
+      - $ref: '#/components/parameters/host'
+      - $ref: '#/components/parameters/image'
+      - $ref: '#/components/parameters/platform'
+      - $ref: '#/components/parameters/kind'
+      - $ref: '#/components/parameters/observed'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  job:
+                    type: integer
+                  document:
+                    type: integer
+                  revision:
+                    type: integer
+                  duplicate:
+                    type: boolean
+        default:
+          description: Error. See docs/api.md
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              oneOf:
+              - required:
+                - bomFormat
+                - specVersion
+              - required:
+                - spdxVersion
+                - packages
+  /api/v1/osv:
+    post:
+      summary: Update local advisory records as admin
+      parameters: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          description: Error. See docs/api.md
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                type: object
+                required:
+                - id
+                - modified
+  /api/v1/refresh:
+    post:
+      summary: Refresh TIB as admin
+      parameters: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          description: Error. See docs/api.md
+  /api/v1/projects:
+    post:
+      summary: Register expected project as admin
+      parameters:
+      - name: project
+        schema: *id001
+        in: query
+        required: true
+      - $ref: '#/components/parameters/group'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          description: Error. See docs/api.md
+    get:
+      summary: Read projects
+      parameters:
+      - $ref: '#/components/parameters/project'
+      - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/offset'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        default:
+          description: Error. See docs/api.md
+  /api/v1/releases:
+    get:
+      summary: Read releases
+      parameters:
+      - $ref: '#/components/parameters/project'
+      - $ref: '#/components/parameters/release'
+      - $ref: '#/components/parameters/id'
+      - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/offset'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        default:
+          description: Error. See docs/api.md
+  /api/v1/documents:
+    get:
+      summary: Read documents
+      parameters:
+      - $ref: '#/components/parameters/project'
+      - $ref: '#/components/parameters/release'
+      - $ref: '#/components/parameters/id'
+      - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/offset'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        default:
+          description: Error. See docs/api.md
+  /api/v1/components:
+    get:
+      summary: Read components
+      parameters:
+      - $ref: '#/components/parameters/project'
+      - $ref: '#/components/parameters/release'
+      - $ref: '#/components/parameters/document'
+      - $ref: '#/components/parameters/name'
+      - $ref: '#/components/parameters/version'
+      - $ref: '#/components/parameters/identity'
+      - $ref: '#/components/parameters/dependency'
+      - $ref: '#/components/parameters/ref'
+      - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/offset'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        default:
+          description: Error. See docs/api.md
+  /api/v1/paths:
+    get:
+      summary: Read paths
+      parameters:
+      - $ref: '#/components/parameters/project'
+      - $ref: '#/components/parameters/release'
+      - $ref: '#/components/parameters/document'
+      - $ref: '#/components/parameters/name'
+      - $ref: '#/components/parameters/version'
+      - $ref: '#/components/parameters/identity'
+      - $ref: '#/components/parameters/dependency'
+      - $ref: '#/components/parameters/ref'
+      - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/offset'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        default:
+          description: Error. See docs/api.md
+  /api/v1/details:
+    get:
+      summary: Read details
+      parameters:
+      - $ref: '#/components/parameters/project'
+      - $ref: '#/components/parameters/release'
+      - $ref: '#/components/parameters/document'
+      - $ref: '#/components/parameters/name'
+      - $ref: '#/components/parameters/version'
+      - $ref: '#/components/parameters/identity'
+      - $ref: '#/components/parameters/dependency'
+      - $ref: '#/components/parameters/ref'
+      - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/offset'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        default:
+          description: Error. See docs/api.md
+  /api/v1/edges:
+    get:
+      summary: Read edges
+      parameters:
+      - $ref: '#/components/parameters/document'
+      - $ref: '#/components/parameters/parent'
+      - $ref: '#/components/parameters/child'
+      - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/offset'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        default:
+          description: Error. See docs/api.md
+  /api/v1/observations:
+    get:
+      summary: Read observations
+      parameters:
+      - $ref: '#/components/parameters/document'
+      - $ref: '#/components/parameters/environment'
+      - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/offset'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        default:
+          description: Error. See docs/api.md
+  /api/v1/history:
+    get:
+      summary: Read history
+      parameters:
+      - $ref: '#/components/parameters/identity'
+      - $ref: '#/components/parameters/version'
+      - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/offset'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        default:
+          description: Error. See docs/api.md
+  /api/v1/imports:
+    get:
+      summary: Read imports
+      parameters:
+      - $ref: '#/components/parameters/id'
+      - $ref: '#/components/parameters/document'
+      - $ref: '#/components/parameters/project'
+      - $ref: '#/components/parameters/release'
+      - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/offset'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        default:
+          description: Error. See docs/api.md
+  /api/v1/diff:
+    get:
+      summary: Read diff
+      parameters:
+      - name: project
+        schema: *id001
+        in: query
+        required: true
+      - name: from
+        schema: &id003
+          type: string
+        in: query
+        required: true
+      - name: to
+        schema: &id004
+          type: string
+        in: query
+        required: true
+      - $ref: '#/components/parameters/from_revision'
+      - $ref: '#/components/parameters/to_revision'
+      - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/offset'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        default:
+          description: Error. See docs/api.md
+  /api/v1/changes:
+    get:
+      summary: Read changes
+      parameters:
+      - $ref: '#/components/parameters/project'
+      - $ref: '#/components/parameters/release'
+      - $ref: '#/components/parameters/document'
+      - $ref: '#/components/parameters/identity'
+      - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/offset'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        default:
+          description: Error. See docs/api.md
+  /api/v1/licenses:
+    get:
+      summary: Read licenses
+      parameters:
+      - $ref: '#/components/parameters/project'
+      - $ref: '#/components/parameters/release'
+      - $ref: '#/components/parameters/document'
+      - $ref: '#/components/parameters/ref'
+      - $ref: '#/components/parameters/name'
+      - $ref: '#/components/parameters/version'
+      - $ref: '#/components/parameters/policy'
+      - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/offset'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        default:
+          description: Error. See docs/api.md
+  /api/v1/coverage:
+    get:
+      summary: Read coverage
+      parameters:
+      - $ref: '#/components/parameters/project'
+      - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/offset'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        default:
+          description: Error. See docs/api.md
+  /api/v1/vulnerabilities:
+    get:
+      summary: Read vulnerabilities
+      parameters:
+      - $ref: '#/components/parameters/id'
+      - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/offset'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        default:
+          description: Error. See docs/api.md
+  /api/v1/findings:
+    get:
+      summary: Read findings
+      parameters:
+      - $ref: '#/components/parameters/project'
+      - $ref: '#/components/parameters/release'
+      - $ref: '#/components/parameters/document'
+      - $ref: '#/components/parameters/name'
+      - $ref: '#/components/parameters/version'
+      - $ref: '#/components/parameters/identity'
+      - $ref: '#/components/parameters/dependency'
+      - $ref: '#/components/parameters/ref'
+      - $ref: '#/components/parameters/cve'
+      - $ref: '#/components/parameters/kev'
+      - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/offset'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        default:
+          description: Error. See docs/api.md
+  /api/v1/impact:
+    get:
+      summary: Read impact
+      parameters:
+      - $ref: '#/components/parameters/project'
+      - $ref: '#/components/parameters/release'
+      - $ref: '#/components/parameters/document'
+      - $ref: '#/components/parameters/name'
+      - $ref: '#/components/parameters/version'
+      - $ref: '#/components/parameters/identity'
+      - $ref: '#/components/parameters/dependency'
+      - $ref: '#/components/parameters/ref'
+      - $ref: '#/components/parameters/cve'
+      - $ref: '#/components/parameters/kev'
+      - $ref: '#/components/parameters/environment'
+      - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/offset'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        default:
+          description: Error. See docs/api.md
+  /api/v1/finding-history:
+    get:
+      summary: Read finding-history
+      parameters:
+      - $ref: '#/components/parameters/document'
+      - $ref: '#/components/parameters/ref'
+      - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/offset'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        default:
+          description: Error. See docs/api.md
+  /api/v1/exposure-changes:
+    get:
+      summary: Read exposure-changes
+      parameters:
+      - $ref: '#/components/parameters/project'
+      - $ref: '#/components/parameters/release'
+      - $ref: '#/components/parameters/id'
+      - $ref: '#/components/parameters/identity'
+      - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/offset'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        default:
+          description: Error. See docs/api.md
+  /api/v1/integration-status:
+    get:
+      summary: Read integration-status
+      parameters:
+      - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/offset'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        default:
+          description: Error. See docs/api.md
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+  parameters:
+    project:
+      name: project
+      schema: *id001
+      in: query
+    release:
+      name: release
+      schema: *id002
+      in: query
+    group:
+      name: group
+      schema:
+        type: string
+      in: query
+    source:
+      name: source
+      schema:
+        type: string
+      in: query
+    environment:
+      name: environment
+      schema:
+        type: string
+      in: query
+    host:
+      name: host
+      schema:
+        type: string
+      in: query
+    image:
+      name: image
+      schema:
+        type: string
+      in: query
+    platform:
+      name: platform
+      schema:
+        type: string
+      in: query
+    kind:
+      name: kind
+      schema:
+        type: string
+        enum:
+        - build
+        - docker
+        - kubernetes
+      in: query
+    observed:
+      name: observed
+      schema:
+        type: string
+        format: date-time
+      in: query
+    limit:
+      name: limit
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 500
+        default: 100
+      in: query
+    offset:
+      name: offset
+      schema:
+        type: integer
+        minimum: 0
+      in: query
+    id:
+      name: id
+      schema:
+        type: string
+      in: query
+    document:
+      name: document
+      schema:
+        type: integer
+        minimum: 1
+      in: query
+    name:
+      name: name
+      schema:
+        type: string
+      in: query
+    version:
+      name: version
+      schema:
+        type: string
+      in: query
+    identity:
+      name: identity
+      schema:
+        type: string
+      in: query
+    dependency:
+      name: dependency
+      schema:
+        type: string
+      in: query
+    ref:
+      name: ref
+      schema:
+        type: string
+      in: query
+    parent:
+      name: parent
+      schema:
+        type: string
+      in: query
+    child:
+      name: child
+      schema:
+        type: string
+      in: query
+    from:
+      name: from
+      schema: *id003
+      in: query
+    to:
+      name: to
+      schema: *id004
+      in: query
+    from_revision:
+      name: from_revision
+      schema:
+        type: integer
+        minimum: 1
+      in: query
+    to_revision:
+      name: to_revision
+      schema:
+        type: integer
+        minimum: 1
+      in: query
+    policy:
+      name: policy
+      schema:
+        type: string
+      in: query
+    cve:
+      name: cve
+      schema:
+        type: string
+      in: query
+    kev:
+      name: kev
+      schema:
+        type: string
+      in: query

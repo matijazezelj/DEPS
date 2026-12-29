@@ -1,0 +1,33 @@
+cold compose up --wait (cached image layers) 3.975
+database_bytes 8795839
+components 1000 bytes 104680
+sboms?project=bench1000&release=1 0.1222 200 {'job': 1, 'document': 1, 'revision': 1, 'duplicate': False}
+sboms?project=bench1000&release=1 0.007 200 {'job': 2, 'document': 1, 'revision': 1, 'duplicate': True}
+paths?project=bench1000&name=pkg99 0.004 200 [{'project': 'bench1000', 'release': '1', 'revision': 1, 'imported': '2026-12-29T1
+edges?child=99 0.0021 200 [{'document': 1, 'parent': 'root', 'child': '99'}]
+sboms?project=bench1000&release=2 0.161 200 {'job': 3, 'document': 2, 'revision': 1, 'duplicate': False}
+database_bytes 10368703
+components 10000 bytes 1085680
+sboms?project=bench10000&release=1 0.7933 200 {'job': 4, 'document': 3, 'revision': 1, 'duplicate': False}
+sboms?project=bench10000&release=1 0.0366 200 {'job': 5, 'document': 3, 'revision': 1, 'duplicate': True}
+paths?project=bench10000&name=pkg99 0.006 200 [{'project': 'bench10000', 'release': '1', 'revision': 1, 'imported': '2026-12-29T
+edges?child=99 0.0043 200 [{'document': 1, 'parent': 'root', 'child': '99'}, {'document': 2, 'parent': 'root
+sample ready depsbench29-deps-1 8.44% 19.12MiB / 3.824GiB depsbench29-postgres-1 92.80% 66.2MiB / 3.824GiB
+sample ready depsbench29-deps-1 0.04% 19.3MiB / 3.824GiB depsbench29-postgres-1 100.56% 67.71MiB / 3.824GiB
+sample ready depsbench29-deps-1 1.00% 19.4MiB / 3.824GiB depsbench29-postgres-1 99.94% 67.59MiB / 3.824GiB
+sample ready depsbench29-deps-1 0.00% 19.24MiB / 3.824GiB depsbench29-postgres-1 99.75% 68.62MiB / 3.824GiB
+sboms?project=bench10000&release=2 7.5698 200 {'job': 6, 'document': 4, 'revision': 1, 'duplicate': False}
+database_bytes 23361215
+components 100000 bytes 11255680
+sample ready depsbench29-deps-1 39.23% 114.5MiB / 3.824GiB depsbench29-postgres-1 86.34% 75.26MiB / 3.824GiB
+sample ready depsbench29-deps-1 0.97% 114.1MiB / 3.824GiB depsbench29-postgres-1 98.91% 91.7MiB / 3.824GiB
+sample ready depsbench29-deps-1 0.04% 113.5MiB / 3.824GiB depsbench29-postgres-1 100.70% 123.5MiB / 3.824GiB
+sample ready depsbench29-deps-1 2.53% 117.6MiB / 3.824GiB depsbench29-postgres-1 99.64% 141.4MiB / 3.824GiB
+sboms?project=bench100000&release=1 7.9799 200 {'job': 7, 'document': 5, 'revision': 1, 'duplicate': False}
+sboms?project=bench100000&release=1 0.3127 200 {'job': 8, 'document': 5, 'revision': 1, 'duplicate': True}
+paths?project=bench100000&name=pkg99 0.0056 200 [{'project': 'bench100000', 'release': '1', 'revision': 1, 'imported': '2026-12-29
+edges?child=99 0.0024 200 [{'document': 1, 'parent': 'root', 'child': '99'}, {'document': 2, 'parent': 'root
+database_bytes 99776191
+osv 0.057 200 {'submitted': 2}
+impact?cve=CVE-2099-10001 0.0078 200 [{'project': 'bench1000', 'release': '1', 'revision': 1, 'imported': '2026-12-29T1
+series {"status":"success","data":["deps_database_bytes","deps_findings","deps_import_duration_seconds_total","deps_import_failed_total","deps_import_running","deps_import_success_total","deps_kev","deps_occurrences","scrape_duration_seconds","scrape_response_size_bytes","scrape_samples_post_metric_relabeling","scrape_samples_scraped","scrape_series_added","scrape_timeout_seconds","up"]}

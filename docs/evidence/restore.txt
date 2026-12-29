@@ -1,0 +1,20 @@
+depslab29
+6|46|f5d01b5a6ff0816d464add0aa7575aef|2|4
+depsrestore29
+6|46|f5d01b5a6ff0816d464add0aa7575aef|2|4
+[
+  {
+    "project": "shop",
+    "release": "one",
+    "name": "paper",
+    "kev": true,
+    "epss": 0.87
+  },
+  {
+    "project": "checkout",
+    "release": "one",
+    "name": "paper",
+    "kev": true,
+    "epss": 0.87
+  }
+]

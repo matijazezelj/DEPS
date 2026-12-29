@@ -1,0 +1,11 @@
+deps:
+  tags: [private-runner]
+  rules:
+    - if: '$CI_COMMIT_REF_PROTECTED == "true"'
+  script:
+    - |
+      syft dir:. -o spdx-json=/tmp/deps-$CI_JOB_ID.json
+      curl --fail-with-body --silent --show-error \
+        -H "Authorization: Bearer $DEPS_UPLOAD_TOKEN" -H 'Content-Type: application/json' \
+        --data-binary @/tmp/deps-$CI_JOB_ID.json \
+        "$DEPS_URL/api/v1/sboms?project=shop&release=$CI_COMMIT_SHA"

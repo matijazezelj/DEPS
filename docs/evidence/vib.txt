@@ -1,0 +1,33 @@
+ Container depslab29-fixture-1 Restarting
+ Container depslab29-fixture-1 Started
+ Container depslab29-deps-1 Stopping
+ Container depslab29-deps-1 Stopped
+ Container depslab29-vib-1 Recreate
+ Container depslab29-vib-1 Recreated
+ Container depslab29-vib-1 Starting
+ Container depslab29-vib-1 Started
+vib-1  | 2026-12-29 11:32:20,385 INFO VIB scanner starting (interval=6.0h)
+vib-1  | 2026-12-29 11:32:20,385 INFO ─── Starting vulnerability scan ───
+vib-1  | 2026-12-29 11:32:20,385 INFO ── Host: lab (tcp://fixture:8000) ──
+vib-1  | 2026-12-29 11:32:20,395 INFO Discovered 1 running images
+vib-1  | 2026-12-29 11:32:20,397 INFO Scanning alpine:3.18.0
+vib-1  | 2026-12-29 11:32:20,678 INFO Pushed 62 metric lines for alpine:3.18.0
+vib-1  | 2026-12-29 11:32:20,716 INFO Wrote SBOM for alpine:3.18.0 to /sboms/lab--alpine_3.18.0--a58d738daa1ad6ac.cdx.json
+vib-1  | 2026-12-29 11:32:20,717 INFO   alpine:3.18.0 — 49 vulns (3 critical, 6 high)
+vib-1  | 2026-12-29 11:32:20,722 WARNING DEPS delivery failed (ConnectionError), will retry
+vib-1  | 2026-12-29 11:32:20,729 INFO ─── Scan complete: 1 images across 1 host(s), 49 vulnerabilities ───
+pending
+       1
+ Container depslab29-deps-1 Starting
+ Container depslab29-deps-1 Started
+ Container depslab29-vib-run-99e142093e53 Creating
+ Container depslab29-vib-run-99e142093e53 Created
+Retry after recreation from the same volume
+ Container depslab29-vib-run-ad8926b26a4c Creating
+ Container depslab29-vib-run-ad8926b26a4c Created
+[{"document":13,"source":"vib-lab","environment":"lab","host":"lab","image":"alpine:3.18.0","platform":"linux/arm64","observed":"2026-12-29T11:32:20.385771+00:00","kind":"docker"},{"document":5,"source":"vib-lab","environment":"lab","host":"lab","image":"alpine:3.18.0","platform":"linux/arm64/v8","observed":"2026-12-29T11:24:53.239636+00:00","kind":"docker"}]
+[{"id":18,"actor":"scanner","project":"alpine","release":"sha256:02bb6f428431fbc2809c5d1b41eab5a68350194fb508869a33cb1af4444c9b11","state":"success","started":"2026-12-29T11:32:28.221818+00:00","finished":"2026-12-29T11:32:28.225087+00:00","document":13},{"id":17,"actor":"scanner","project":"alpine","release":"sha256:02bb6f428431fbc2809c5d1b41eab5a68350194fb508869a33cb1af4444c9b11","state":"success","started":"2026-12-29T11:32:27.880192+00:00","finished":"2026-12-29T11:32:27.896686+00:00","document":13}]
+fixture-1  | 172.19.0.10 - - [29/Dec/2026 11:32:20] "GET /v1.47/images/get?names=index.docker.io%2Flibrary%2Falpine%3A3.18.0 HTTP/1.1" 200 -
+vib-1  | 2026-12-29 11:43:04,062 WARNING DEPS delivery failed (ConnectionError), will retry
+vib-1  | 2026-12-29 11:43:04,068 INFO ─── Scan complete: 1 images across 1 host(s), 49 vulnerabilities ───
+vib-1  | 2026-12-29 11:44:04,106 INFO DEPS upload accepted

@@ -1,0 +1,21 @@
+Pre-fix fresh stack · second 100,000-item release
+sboms?project=bench1000&release=1 0.1325 {'job': 1, 'document': 1, 'revision': 1, 'duplicate': False}
+sboms?project=bench1000&release=1 0.006 {'job': 2, 'document': 1, 'revision': 1, 'duplicate': True}
+sboms?project=bench1000&release=2 0.1655 {'job': 3, 'document': 2, 'revision': 1, 'duplicate': False}
+sboms?project=bench10000&release=1 0.9336 {'job': 4, 'document': 3, 'revision': 1, 'duplicate': False}
+sboms?project=bench10000&release=1 0.0362 {'job': 5, 'document': 3, 'revision': 1, 'duplicate': True}
+sboms?project=bench10000&release=2 7.7734 {'job': 6, 'document': 4, 'revision': 1, 'duplicate': False}
+sboms?project=bench100000&release=1 8.8905 {'job': 7, 'document': 5, 'revision': 1, 'duplicate': False}
+sboms?project=bench100000&release=1 0.3405 {'job': 8, 'document': 5, 'revision': 1, 'duplicate': True}
+urllib.error.HTTPError: HTTP Error 503: Service Unavailable
+   project   | release |  state  |    ?column?
+-------------+---------+---------+-----------------
+ bench100000 | 1       | success | 00:00:08.882718
+ bench100000 | 1       | success | 00:00:00.320162
+ bench100000 | 2       | failed  | 00:02:00.009326
+(3 rows)
+
+ documents
+-----------
+         5
+(1 row)

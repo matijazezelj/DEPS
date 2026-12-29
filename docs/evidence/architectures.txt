@@ -1,0 +1,13 @@
+postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+  Platform:    linux/amd64
+  Platform:    linux/arm64/v8
+victoriametrics/victoria-metrics:v1.159.0@sha256:96d3d5b7f49e031b9fab57f4972ac792486fa0efa562bcc3b3113dffb6e1ea14
+  Platform:    linux/amd64
+  Platform:    linux/arm64
+grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2
+  Platform:  linux/amd64
+  Platform:  linux/arm64
+golang:1.27.5-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa
+  Platform:    linux/amd64
+  Platform:    linux/arm64/v8
+.lab/deps-amd64: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, Go BuildID=iBwxPxgCuLK8iPqgXy2D/iOTbHbGNijkFoZ6af4l1/Q7ju9fmQfTz9LJS_Y62l/kkocc4Lql1Z5jl0itHTO, BuildID[sha1]=f4ff2f8119e68a33a01b3c82bdfbbcea3ce666ad, with debug_info, not stripped

@@ -1,0 +1,6 @@
+iab-deps-lab test configured sources iab-deps-lab-metrics iab-deps-lab-inventory dashboards 6
+iab-vib-lab test configured sources iab-vib-lab-metrics dashboards 1
+iab-tib-lab test configured sources iab-tib-lab-metrics dashboards 2
+
+data sources 4 dashboards 11
+repeat plan 1 existing data source iab-deps-lab-metrics

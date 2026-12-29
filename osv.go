@@ -218,7 +218,7 @@ func importOSV(w http.ResponseWriter, r *http.Request, actor string) {
 	defer cancel()
 	b, e := io.ReadAll(http.MaxBytesReader(w, r.Body, maxBytes))
 	var raw []json.RawMessage
-	if e != nil || checkJSON(ctx, b) != nil || json.Unmarshal(b, &raw) != nil || len(raw) == 0 || len(raw) > 10000 {
+	if e != nil || checkJSON(ctx, b, maxItems, maxEdges) != nil || json.Unmarshal(b, &raw) != nil || len(raw) == 0 || len(raw) > 10000 {
 		fail(w, 422, "expected array of OSV records")
 		return
 	}
@@ -226,16 +226,16 @@ func importOSV(w http.ResponseWriter, r *http.Request, actor string) {
 		for _, data := range raw {
 			var a advisory
 			if json.Unmarshal(data, &a) != nil || a.Modified.IsZero() || !slug.MatchString(a.ID) || a.Withdrawn == nil && len(a.Affected) == 0 {
-				return invalid
+				return errInvalid
 			}
 			for _, alias := range a.Aliases {
 				if !slug.MatchString(alias) {
-					return invalid
+					return errInvalid
 				}
 			}
 			for _, p := range a.Affected {
 				if p.Package.Name == "" || p.Package.Ecosystem == "" || len(p.Versions)+len(p.Ranges) == 0 {
-					return invalid
+					return errInvalid
 				}
 			}
 			if _, e := tx.Exec(ctx, `INSERT INTO advisories(id,modified,withdrawn,body) VALUES($1,$2,$3,$4) ON CONFLICT(id) DO UPDATE SET modified=excluded.modified,withdrawn=excluded.withdrawn,body=excluded.body,received=now() WHERE advisories.modified<excluded.modified`, a.ID, a.Modified, a.Withdrawn, data); e != nil {
@@ -250,7 +250,7 @@ func importOSV(w http.ResponseWriter, r *http.Request, actor string) {
 		}
 		return rematch(ctx, tx)
 	})
-	if errors.Is(e, invalid) {
+	if errors.Is(e, errInvalid) {
 		fail(w, 422, "invalid advisory")
 		return
 	}
@@ -258,5 +258,5 @@ func importOSV(w http.ResponseWriter, r *http.Request, actor string) {
 		dbError(w, e)
 		return
 	}
-	json.NewEncoder(w).Encode(map[string]int{"submitted": len(raw)})
+	respond(w, map[string]int{"submitted": len(raw)})
 }

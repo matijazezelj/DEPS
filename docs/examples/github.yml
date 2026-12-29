@@ -1,0 +1,19 @@
+name: Upload reviewed SBOM
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  submit:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Generate and upload
+        env:
+          DEPS_URL: ${{ vars.DEPS_URL }}
+          TOKEN: ${{ secrets.DEPS_UPLOAD_TOKEN }}
+        run: |
+          trivy fs --format cyclonedx --output "$RUNNER_TEMP/sbom.json" .
+          curl --fail-with-body --silent --show-error \
+            -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+            --data-binary @"$RUNNER_TEMP/sbom.json" \
+            "$DEPS_URL/api/v1/sboms?project=shop&release=$GITHUB_SHA"

@@ -39,6 +39,7 @@ var maxItems = number("MAX_COMPONENTS", 100000)
 var maxEdges = number("MAX_EDGES", 300000)
 var slots = make(chan struct{}, 2)
 var limit = rate.NewLimiter(30, 60)
+var imageDigest = regexp.MustCompile(`^sha256:[a-f0-9]{64}$`)
 var slug = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._+/:@-]{0,255}$`)
 
 func digest(b []byte) string { return fmt.Sprintf("%x", sha256.Sum256(b)) }
@@ -59,9 +60,14 @@ func auth(r *http.Request) (string, string) {
 	}
 	return "", ""
 }
+func respond(w http.ResponseWriter, data any) {
+	if e := json.NewEncoder(w).Encode(data); e != nil {
+		log.Print("response interrupted")
+	}
+}
 func fail(w http.ResponseWriter, n int, msg string) {
 	w.WriteHeader(n)
-	json.NewEncoder(w).Encode(map[string]string{"error": msg})
+	respond(w, map[string]string{"error": msg})
 }
 func dbError(w http.ResponseWriter, e error) {
 	var p *pgconn.PgError
@@ -77,6 +83,10 @@ func upload(w http.ResponseWriter, r *http.Request, actor string) {
 	s := submission{Project: q.Get("project"), Release: q.Get("release"), Group: q.Get("group"), Source: q.Get("source"), Environment: q.Get("environment"), Host: q.Get("host"), Image: q.Get("image"), Platform: q.Get("platform"), Kind: first(q.Get("kind"), "build")}
 	if !slug.MatchString(s.Project) || !slug.MatchString(s.Release) || len(r.URL.RawQuery) > 4096 {
 		fail(w, 400, "invalid project or release")
+		return
+	}
+	if s.Kind != "build" && (!imageDigest.MatchString(s.Release) || s.Source == "" || s.Host == "" || s.Image == "") {
+		fail(w, 400, "runtime evidence requires a digest, source, image and host")
 		return
 	}
 	if s.Source != "" {
@@ -101,7 +111,9 @@ func upload(w http.ResponseWriter, r *http.Request, actor string) {
 		if !ok {
 			c, stop := context.WithTimeout(context.Background(), 3*time.Second)
 			defer stop()
-			db.Exec(c, "UPDATE jobs SET state='failed',finished=now() WHERE id=$1 AND state='running'", out.Job)
+			if _, e := db.Exec(c, "UPDATE jobs SET state='failed',finished=now() WHERE id=$1 AND state='running'", out.Job); e != nil {
+				log.Print("failed to record import outcome")
+			}
 		}
 	}()
 	w.Header().Set("X-Import-ID", strconv.FormatInt(out.Job, 10))
@@ -113,7 +125,7 @@ func upload(w http.ResponseWriter, r *http.Request, actor string) {
 	hash := digest(b)
 	inv, e := parse(ctx, b, hash, maxItems, maxEdges)
 	if e != nil {
-		fail(w, 422, invalid.Error())
+		fail(w, 422, errInvalid.Error())
 		return
 	}
 	e = transaction(ctx, func(tx pgx.Tx) error { return store(ctx, tx, s, hash, b, inv, &out) })
@@ -122,7 +134,7 @@ func upload(w http.ResponseWriter, r *http.Request, actor string) {
 		return
 	}
 	ok = true
-	json.NewEncoder(w).Encode(out)
+	respond(w, out)
 }
 
 var reports = map[string]string{
@@ -142,9 +154,10 @@ var reports = map[string]string{
 	"paths":    "SELECT *,dependency_path(document,ref) AS path FROM inventory ORDER BY document,ref",
 	"details":  "SELECT i.*,o.hashes,o.source,o.external_refs FROM inventory i JOIN occurrences o USING(document,ref) ORDER BY document,ref",
 
+	"documents":    "SELECT s.*, d.tools FROM snapshots s JOIN documents d USING(id) ORDER BY id DESC",
 	"projects":     "SELECT * FROM projects ORDER BY project",
 	"releases":     "SELECT * FROM snapshots ORDER BY id DESC",
-	"components":   "SELECT * FROM inventory ORDER BY document DESC,ref",
+	"components":   "SELECT *,CASE WHEN identity LIKE 'local:%' OR version='' THEN 'identity gap' WHEN ecosystem NOT IN ('npm','golang','pypi','cargo','maven','gem') OR position('?' in identity)>0 OR position('#' in identity)>0 THEN 'unsupported' WHEN ecosystem IN ('npm','golang') THEN 'partial local ranges' ELSE 'explicit versions only' END matching FROM inventory ORDER BY document DESC,ref",
 	"imports":      "SELECT * FROM jobs ORDER BY id DESC",
 	"observations": "SELECT * FROM observations ORDER BY observed DESC,document,source,environment,host,image",
 }
@@ -206,11 +219,15 @@ func read(w http.ResponseWriter, r *http.Request, key string) {
 		dbError(w, e)
 		return
 	}
-	json.NewEncoder(w).Encode(res)
+	respond(w, res)
 }
 func api(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Cache-Control", "no-store")
+	if len(r.URL.RawQuery) > 8192 {
+		fail(w, 400, "query too long")
+		return
+	}
 	if !limit.Allow() {
 		fail(w, 429, "rate limited")
 		return
@@ -220,6 +237,15 @@ func api(w http.ResponseWriter, r *http.Request) {
 	if actor == "" {
 		fail(w, 401, "authentication required")
 		return
+	}
+	if (r.Method == "POST" && (key == "osv" || key == "sboms")) || (r.Method == "GET" && key == "diff") {
+		select {
+		case slots <- struct{}{}:
+			defer func() { <-slots }()
+		default:
+			fail(w, 429, "busy")
+			return
+		}
 	}
 	if r.Method == "POST" && scope == "admin" {
 		switch key {
@@ -231,7 +257,7 @@ func api(w http.ResponseWriter, r *http.Request) {
 				fail(w, 503, "TIB unavailable")
 				return
 			}
-			w.Write([]byte("{}"))
+			respond(w, struct{}{})
 			return
 		case "projects":
 			project := r.URL.Query().Get("project")
@@ -243,7 +269,7 @@ func api(w http.ResponseWriter, r *http.Request) {
 				dbError(w, e)
 				return
 			}
-			w.Write([]byte("{}"))
+			respond(w, struct{}{})
 			return
 		}
 	}
@@ -252,13 +278,6 @@ func api(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if r.Method == "POST" && key == "sboms" && (scope == "admin" || scope == "upload:"+r.URL.Query().Get("project")) {
-		select {
-		case slots <- struct{}{}:
-			defer func() { <-slots }()
-		default:
-			fail(w, 429, "busy")
-			return
-		}
 		upload(w, r, actor)
 		return
 	}
@@ -299,11 +318,22 @@ func main() {
 		}
 		log.Fatal("migration failed, check database and schema version")
 	}
-	db.Exec(ctx, "UPDATE jobs SET state='failed',finished=now() WHERE state='running'")
-	if tibURL != "" {
+	if _, e = db.Exec(ctx, "UPDATE jobs SET state='failed',finished=now() WHERE state='running'"); e != nil {
+		log.Fatal("cannot recover interrupted imports")
+	}
+	if _, e = db.Exec(ctx, `INSERT INTO integrations(source,status) VALUES('osv','unconfigured'),('tib','unconfigured') ON CONFLICT DO NOTHING`); e != nil {
+		log.Fatal("cannot initialize integration status")
+	}
+	if tibURL == "" {
+		if _, e = db.Exec(ctx, "UPDATE integrations SET status='disabled' WHERE source='tib'"); e != nil {
+			log.Fatal("cannot mark TIB disabled")
+		}
+	} else {
 		go func() {
 			for {
-				syncTIB()
+				if e := syncTIB(); e != nil {
+					log.Print("TIB refresh failed")
+				}
 				time.Sleep(time.Hour)
 			}
 		}()

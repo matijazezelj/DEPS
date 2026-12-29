@@ -1,0 +1,160 @@
+CGO_ENABLED=0 GOOS=linux go build -trimpath -o bin/deps .
+SYFT_CHECK_FOR_APP_UPDATE=false syft file:bin/deps -o cyclonedx-json=bin/deps.cdx.json
+{
+  "job": 29,
+  "document": 21,
+  "revision": 2,
+  "duplicate": false
+}
+28
+python3 tests/smoke.py
+PASS scopes, revocation, duplicate concurrency, invalid rollback, graph, diff, SPDX revision, pagination, aliases, re-evaluation
+{}
+[
+  {
+    "id": 21,
+    "sha256": "7f1c4fa1a1e7e4b1c8dbbd401ed8c042d05dcee0a9cfb589c068e5086e495d49",
+    "revision": 2
+  },
+  {
+    "id": 7,
+    "sha256": "51190a09f3d956418458d6bb4f8cfffa379de0fb483ea9044f54188d1e48438f",
+    "revision": 1
+  },
+  {
+    "id": 1,
+    "sha256": "c8d9269c733fc88e83527792391a8663d3cf47d4a82e92ea66ffc4d4ec842709",
+    "revision": 1
+  }
+]
+Restart all lab services and shared Grafana
+ Container depslab29-grafana-1 Restarting
+ Container depslab29-sample-1 Restarting
+ Container depslab29-tib-1 Restarting
+ Container depslab29-metrics-1 Restarting
+ Container depslab29-postgres-1 Restarting
+ Container depslab29-fixture-1 Restarting
+ Container depslab29-vib-vm-1 Restarting
+ Container depslab29-vib-1 Restarting
+ Container depslab29-tib-vm-1 Restarting
+ Container depslab29-deps-1 Restarting
+ Container depslab29-deps-1 Started
+ Container depslab29-grafana-1 Started
+ Container depslab29-metrics-1 Started
+ Container depslab29-tib-vm-1 Started
+ Container depslab29-vib-1 Started
+ Container depslab29-vib-vm-1 Started
+ Container depslab29-postgres-1 Started
+ Container depslab29-tib-1 Started
+ Container depslab29-fixture-1 Started
+ Container depslab29-sample-1 Started
+ Container depsshared29-shared-1 Restarting
+ Container depsshared29-shared-1 Started
+ready
+{}
+[
+  {
+    "id": 21,
+    "sha256": "7f1c4fa1a1e7e4b1c8dbbd401ed8c042d05dcee0a9cfb589c068e5086e495d49",
+    "revision": 2
+  },
+  {
+    "id": 7,
+    "sha256": "51190a09f3d956418458d6bb4f8cfffa379de0fb483ea9044f54188d1e48438f",
+    "revision": 1
+  },
+  {
+    "id": 1,
+    "sha256": "c8d9269c733fc88e83527792391a8663d3cf47d4a82e92ea66ffc4d4ec842709",
+    "revision": 1
+  }
+]
+[
+  {
+    "name": "paper",
+    "version": "1.0.0",
+    "vulnerability": "CVE-2099-10001",
+    "fixes": "1.1.0",
+    "kev": true,
+    "epss": 0.87,
+    "intelligence_stale": false
+  }
+]
+f|f|t|f
+backups/deps-20261229T114312Z.tar.gz
+depslab29
+24|168|d7510df3177a7dbfc0d7747a68e79e7a|10|4
+depsrestore29
+24|168|d7510df3177a7dbfc0d7747a68e79e7a|10|4
+[
+  {
+    "project": "shop",
+    "release": "one",
+    "name": "paper",
+    "kev": true,
+    "epss": 0.87
+  },
+  {
+    "project": "checkout",
+    "release": "one",
+    "name": "paper",
+    "kev": true,
+    "epss": 0.87
+  },
+  {
+    "project": "smoke-e2cc95bb",
+    "release": "a",
+    "name": "paper",
+    "kev": true,
+    "epss": 0.87
+  },
+  {
+    "project": "smoke-32ac3244",
+    "release": "a",
+    "name": "paper",
+    "kev": true,
+    "epss": 0.87
+  },
+  {
+    "project": "smoke-32ac3244",
+    "release": "b",
+    "name": "paper",
+    "kev": true,
+    "epss": 0.87
+  },
+  {
+    "project": "smoke-ff604b65",
+    "release": "a",
+    "name": "paper",
+    "kev": true,
+    "epss": 0.87
+  },
+  {
+    "project": "smoke-ff604b65",
+    "release": "b",
+    "name": "paper",
+    "kev": true,
+    "epss": 0.87
+  },
+  {
+    "project": "smoke-4022e25e",
+    "release": "a",
+    "name": "paper",
+    "kev": true,
+    "epss": 0.87
+  },
+  {
+    "project": "smoke-4022e25e",
+    "release": "b",
+    "name": "paper",
+    "kev": true,
+    "epss": 0.87
+  },
+  {
+    "project": "advisory-test",
+    "release": "test",
+    "name": "github.com/aws/aws-sdk-go",
+    "kev": false,
+    "epss": null
+  }
+]

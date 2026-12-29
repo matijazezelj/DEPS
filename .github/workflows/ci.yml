@@ -1,0 +1,28 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
+        with:
+          go-version-file: go.mod
+      - run: make test
+      - run: CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -o /tmp/deps-arm64 .
+      - run: |
+          if docker compose config >/dev/null 2>&1; then exit 1; fi
+          make setup
+          make up
+          ISOLATED=yes make smoke
+          make backup
+          python3 -m pip install requests==2.34.2
+          python3 tests/grafana.py
+      - if: always()
+        run: docker compose down -v

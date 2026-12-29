@@ -1,0 +1,71 @@
+Application cgroup in bytes and microseconds
+memory.current 22376448
+
+memory.peak 22769664
+
+cpu.stat usage_usec 43383
+user_usec 16268
+system_usec 27114
+nice_usec 0
+nr_periods 0
+nr_throttled 0
+throttled_usec 0
+nr_bursts 0
+burst_usec 0
+
+PostgreSQL cgroup in bytes and microseconds
+48459776
+130195456
+usage_usec 722932
+user_usec 361959
+system_usec 360973
+nice_usec 0
+nr_periods 0
+nr_throttled 0
+throttled_usec 0
+nr_bursts 0
+burst_usec 0
+sboms?project=bench1000&release=1 0.1251 {'job': 1, 'document': 1, 'revision': 1, 'duplicate': False}
+sboms?project=bench1000&release=1 0.0062 {'job': 2, 'document': 1, 'revision': 1, 'duplicate': True}
+paths?project=bench1000&name=pkg99 0.0028 1
+edges?child=99&document=1 0.0016 1
+sboms?project=bench1000&release=2 0.1044 {'job': 3, 'document': 2, 'revision': 1, 'duplicate': False}
+sboms?project=bench10000&release=1 0.8877 {'job': 4, 'document': 3, 'revision': 1, 'duplicate': False}
+sboms?project=bench10000&release=1 0.036 {'job': 5, 'document': 3, 'revision': 1, 'duplicate': True}
+paths?project=bench10000&name=pkg99 0.0034 1
+edges?child=99&document=3 0.0029 1
+sboms?project=bench10000&release=2 0.9478 {'job': 6, 'document': 4, 'revision': 1, 'duplicate': False}
+sboms?project=bench100000&release=1 11.7973 {'job': 7, 'document': 5, 'revision': 1, 'duplicate': False}
+sboms?project=bench100000&release=1 0.4215 {'job': 8, 'document': 5, 'revision': 1, 'duplicate': True}
+paths?project=bench100000&name=pkg99 0.0068 1
+edges?child=99&document=5 0.002 1
+sboms?project=bench100000&release=2 14.3028 {'job': 9, 'document': 6, 'revision': 1, 'duplicate': False}
+osv 0.3198 {'submitted': 2}
+impact?cve=CVE-2099-10001 0.032 6
+Application cgroup in bytes and microseconds
+memory.current 27299840
+
+memory.peak 246124544
+
+cpu.stat usage_usec 3424464
+user_usec 2305107
+system_usec 1119356
+nice_usec 0
+nr_periods 0
+nr_throttled 0
+throttled_usec 0
+nr_bursts 0
+burst_usec 0
+
+PostgreSQL cgroup in bytes and microseconds
+192561152
+363450368
+usage_usec 28911430
+user_usec 16075088
+system_usec 12836342
+nice_usec 0
+nr_periods 0
+nr_throttled 0
+throttled_usec 0
+nr_bursts 0
+burst_usec 0

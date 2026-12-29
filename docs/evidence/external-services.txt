@@ -1,0 +1,12 @@
+ Container depsrestore29-deps-1 Stopping
+ Container depsrestore29-grafana-1 Stopping
+ Container depsrestore29-deps-1 Stopped
+ Container depsrestore29-grafana-1 Stopped
+deps Up 3 seconds (healthy)
+13
+ Container depsremote29-deps-1 Stopping
+ Container depsremote29-deps-1 Stopped
+ Container depsremote29-deps-1 Removing
+ Container depsremote29-deps-1 Removed
+metrics Up 29 seconds
+postgres Up 32 seconds (healthy)

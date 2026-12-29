@@ -1,0 +1,8 @@
+Expected project [{'project': 'missing', 'last_import': None, 'document_time': None, 'snapshots': 0, 'incomplete': 0, 'status': 'missing'}]
+OSV version 2 withdrawn False matches 1
+OSV version 3 withdrawn True matches 0
+OSV version 2 withdrawn False matches 0
+Oversize rejected, revisions 1
+TIB refresh s 0.0129
+TIB refresh s 0.0073
+TIB refresh s 0.0057

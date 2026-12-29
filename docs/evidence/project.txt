@@ -1,0 +1,43 @@
+{
+  "job": 25,
+  "document": 18,
+  "revision": 1,
+  "duplicate": false
+}
+{
+  "job": 26,
+  "document": 19,
+  "revision": 1,
+  "duplicate": false
+}
+Identity  Change  Before  After
+"local:4ea007eb05d18fdabdfdf9f8bf3f8950abb5f8001f9499b092bdecfb90a8a17e:64dcb736-fe0e-4311-939b-6c8bf21dcb9d"  "added"  ""  ""
+"local:4ea007eb05d18fdabdfdf9f8bf3f8950abb5f8001f9499b092bdecfb90a8a17e:8b3e3065-13d0-4edf-9bc0-aed64d9ed5f1"  "added"  ""  ""
+"local:e63f0df6c3804bf7eb0684c570c81951fc0358d144e7ab2829a4613f83f499ec:097334f5-ff77-428e-a323-85da4a43c5de"  "removed"  ""  ""
+"local:e63f0df6c3804bf7eb0684c570c81951fc0358d144e7ab2829a4613f83f499ec:6ba4c8a0-7407-4ece-9538-0fb90a44997e"  "removed"  ""  ""
+"pkg:golang/golang.org/x/time"  "upgrade"  "v0.15.0"  "v0.16.0"
+[
+  {
+    "project": "advisory-test",
+    "identity": "pkg:golang/github.com/aws/aws-sdk-go",
+    "version": "v1.25.0",
+    "cve": "CVE-2020-8911",
+    "advisories": [
+      "GO-2022-0646"
+    ]
+  }
+]
+[
+  {
+    "project": "deps",
+    "release": "0.1.0-dev",
+    "components": 14,
+    "format": "CycloneDX-1.7"
+  },
+  {
+    "project": "deps",
+    "release": "0.1",
+    "components": 11,
+    "format": "CycloneDX-1.7"
+  }
+]

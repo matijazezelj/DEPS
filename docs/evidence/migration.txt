@@ -1,0 +1,29 @@
+ Network depsrestore29_default Creating
+ Network depsrestore29_default Created
+ Container depsrestore29-postgres-1 Creating
+ Container depsrestore29-postgres-1 Created
+ Container depsrestore29-postgres-1 Starting
+ Container depsrestore29-postgres-1 Started
+ Container depsrestore29-postgres-1 Waiting
+ Container depsrestore29-postgres-1 Healthy
+Restored database
+6|46|4
+DROP VIEW
+DELETE 1
+ Container depsrestore29-deps-run-252fcec6360a Creating
+ Container depsrestore29-deps-run-252fcec6360a Created
+4
+5
+INSERT 0 1
+ Container depsrestore29-deps-run-52ac86141d74 Creating
+ Container depsrestore29-deps-run-52ac86141d74 Created
+2026/12/29 11:37:17 migration failed, check database and schema version
+
+DELETE 1
+6|46
+ Container depsrestore29-postgres-1 Stopping
+ Container depsrestore29-postgres-1 Stopped
+ Container depsrestore29-postgres-1 Removing
+ Container depsrestore29-postgres-1 Removed
+ Network depsrestore29_default Removing
+ Network depsrestore29_default Removed

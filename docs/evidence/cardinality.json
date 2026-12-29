@@ -1,0 +1,46 @@
+{
+  "status": "success",
+  "totalSeries": 15,
+  "series": [
+    {
+      "name": "deps_database_bytes",
+      "value": 1
+    },
+    {
+      "name": "deps_findings",
+      "value": 1
+    },
+    {
+      "name": "deps_import_duration_seconds_total",
+      "value": 1
+    },
+    {
+      "name": "deps_import_failed_total",
+      "value": 1
+    },
+    {
+      "name": "deps_import_running",
+      "value": 1
+    },
+    {
+      "name": "deps_import_success_total",
+      "value": 1
+    },
+    {
+      "name": "deps_kev",
+      "value": 1
+    },
+    {
+      "name": "deps_occurrences",
+      "value": 1
+    },
+    {
+      "name": "scrape_duration_seconds",
+      "value": 1
+    },
+    {
+      "name": "scrape_response_size_bytes",
+      "value": 1
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+sboms?project=bench1000&release=1 0.0421 {'job': 9, 'document': 1, 'revision': 1, 'duplicate': True}
+sboms?project=bench1000&release=1 0.0089 {'job': 10, 'document': 1, 'revision': 1, 'duplicate': True}
+paths?project=bench1000&name=pkg99 0.0166 2
+edges?child=99&document=1 0.0062 1
+sboms?project=bench1000&release=2 0.0085 {'job': 11, 'document': 2, 'revision': 1, 'duplicate': True}
+sboms?project=bench10000&release=1 0.0434 {'job': 12, 'document': 3, 'revision': 1, 'duplicate': True}
+sboms?project=bench10000&release=1 0.0393 {'job': 13, 'document': 3, 'revision': 1, 'duplicate': True}
+paths?project=bench10000&name=pkg99 0.0059 2
+edges?child=99&document=3 0.0045 1
+sboms?project=bench10000&release=2 0.0448 {'job': 14, 'document': 4, 'revision': 1, 'duplicate': True}
+sboms?project=bench100000&release=1 0.4528 {'job': 15, 'document': 5, 'revision': 1, 'duplicate': True}
+sboms?project=bench100000&release=1 0.3192 {'job': 16, 'document': 5, 'revision': 1, 'duplicate': True}
+paths?project=bench100000&name=pkg99 0.004 1
+edges?child=99&document=5 0.0018 1
+sboms?project=bench100000&release=2 9.315 {'job': 17, 'document': 6, 'revision': 1, 'duplicate': False}
+osv 0.052 {'submitted': 2}
+impact?cve=CVE-2099-10001 0.0079 6

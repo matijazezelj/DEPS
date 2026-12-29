@@ -1,0 +1,17 @@
+depslab29-deps-1 0.00% 9.484MiB / 3.824GiB
+depslab29-fixture-1 0.02% 9.672MiB / 3.824GiB
+depslab29-grafana-1 1.10% 371.5MiB / 3.824GiB
+depslab29-metrics-1 0.15% 122.9MiB / 3.824GiB
+depslab29-postgres-1 1.68% 59.77MiB / 3.824GiB
+depslab29-sample-1 0.00% 992KiB / 3.824GiB
+depslab29-tib-1 0.01% 23.68MiB / 3.824GiB
+depslab29-tib-vm-1 0.12% 36.45MiB / 3.824GiB
+depslab29-vib-1 0.00% 82.07MiB / 3.824GiB
+depslab29-vib-vm-1 0.15% 61.45MiB / 3.824GiB
+depsshared29-shared-1 0.99% 288.9MiB / 3.824GiB
+depslab29-deps:latest 11.2MB
+depslab29-vib:latest 2.31GB
+depslab29-tib:latest 60.5MB
+victoriametrics/victoria-metrics:v1.159.0 35.9MB
+postgres:18-alpine 310MB
+grafana/grafana:13.4.0 1.38GB

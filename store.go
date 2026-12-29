@@ -5,9 +5,10 @@ import (
 	"embed"
 	"encoding/json"
 	"errors"
+	"time"
+
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"time"
 )
 
 //go:embed migrations/*.sql
@@ -85,6 +86,13 @@ func store(ctx context.Context, tx pgx.Tx, s submission, hash string, b []byte, 
 		}
 		if e = declarations(ctx, tx, r.Document, inv); e != nil {
 			return e
+		}
+		// New documents have no planner statistics until autovacuum runs. A large
+		// import can otherwise turn the child lookup into a full scan per edge.
+		if len(inv.Items) >= 1000 || len(inv.Edges) >= 1000 {
+			if _, e = tx.Exec(ctx, "ANALYZE occurrences, edges, declarations"); e != nil {
+				return e
+			}
 		}
 		if e = rematch(ctx, tx); e != nil {
 			return e

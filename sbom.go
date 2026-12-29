@@ -67,37 +67,72 @@ type inventory struct {
 	Gaps                                  int
 }
 
-var invalid = errors.New("invalid or unsupported SBOM")
+var errInvalid = errors.New("invalid or unsupported SBOM")
 
 // A token pass bounds nesting before recursive decoding and rejects ambiguous duplicate object keys.
-func checkJSON(ctx context.Context, data []byte) error {
+func checkJSON(ctx context.Context, data []byte, itemLimit, edgeLimit int) error {
 	if !utf8.Valid(data) {
-		return invalid
+		return errInvalid
 	}
 	d := json.NewDecoder(bytes.NewReader(data))
 	d.UseNumber()
-	var visit func(int) error
-	visit = func(depth int) error {
+	arrays := 0
+	dependencies := edgeLimit
+	var visit func(int, string) error
+	visit = func(depth int, field string) error {
 		if depth > 64 || ctx.Err() != nil {
-			return invalid
+			return errInvalid
 		}
 		t, e := d.Token()
 		if e != nil {
-			return invalid
+			return errInvalid
 		}
 		switch t {
 		case json.Delim('{'), json.Delim('['):
 			keys := map[string]bool{}
 			for d.More() {
+				child := ""
+				if t == json.Delim('[') {
+					arrays++
+					if arrays > 2000000 {
+						return errInvalid
+					}
+					switch field {
+					case "dependencies":
+						dependencies--
+						if dependencies < 0 {
+							return errInvalid
+						}
+					case "components", "packages":
+						itemLimit--
+						if itemLimit < 0 {
+							return errInvalid
+						}
+					case "relationships", "dependson":
+						edgeLimit--
+						if edgeLimit < 0 {
+							return errInvalid
+						}
+					}
+				}
 				if t == json.Delim('{') {
 					key, e := d.Token()
 					s, ok := key.(string)
-					if e != nil || !ok || keys[s] {
-						return invalid
+					child = strings.ToLower(s)
+					if depth == 0 {
+						switch child {
+						case "bomformat", "specversion", "spdxversion":
+							if s != "bomFormat" && s != "specVersion" && s != "spdxVersion" {
+								return errInvalid
+							}
+						}
 					}
-					keys[s] = true
+					if e != nil || !ok || keys[child] {
+						return errInvalid
+					}
+					keys[child] = true
 				}
-				if e := visit(depth + 1); e != nil {
+				if e := visit(depth+1, child); e != nil {
 					return e
 				}
 			}
@@ -106,39 +141,39 @@ func checkJSON(ctx context.Context, data []byte) error {
 		}
 		return nil
 	}
-	if visit(0) != nil {
-		return invalid
+	if visit(0, "") != nil {
+		return errInvalid
 	}
 	if _, e := d.Token(); e != io.EOF {
-		return invalid
+		return errInvalid
 	}
 	return nil
 }
 
 func parse(ctx context.Context, b []byte, hash string, maxItems, maxEdges int) (*inventory, error) {
 	var d document
-	if checkJSON(ctx, b) != nil || json.Unmarshal(b, &d) != nil {
-		return nil, invalid
+	if checkJSON(ctx, b, maxItems+1, maxEdges) != nil || json.Unmarshal(b, &d) != nil {
+		return nil, errInvalid
 	}
 	inv := &inventory{}
 	refs := map[string]int{}
 	roots := []string{}
 	add := func(o occurrence) error {
 		if len(inv.Items) >= maxItems || strings.TrimSpace(o.Name) == "" {
-			return invalid
+			return errInvalid
 		}
 		if o.Ref == "" {
 			o.Ref = fmt.Sprintf("#missing-%d", len(inv.Items))
 			inv.Gaps++
 		} else if strings.HasPrefix(o.Ref, "#missing-") {
-			return invalid
+			return errInvalid
 		}
 		if _, ok := refs[o.Ref]; ok {
-			return invalid
+			return errInvalid
 		}
 		for _, s := range []string{o.Name, o.Version, o.Ref, o.PURL} {
 			if len(s) > 1024 || strings.ContainsAny(s, "\x00\n\r") {
-				return invalid
+				return errInvalid
 			}
 		}
 		if o.PURL != "" {
@@ -151,6 +186,9 @@ func parse(ctx context.Context, b []byte, hash string, maxItems, maxEdges int) (
 				p.Version = ""
 				o.Identity = p.String()
 			}
+		}
+		if len(o.Identity) > 1024 || strings.ContainsAny(o.Identity, "\x00\n\r") {
+			return errInvalid
 		}
 		if o.Identity == "" {
 			o.Identity = "local:" + hash + ":" + o.Ref
@@ -178,7 +216,7 @@ func parse(ctx context.Context, b []byte, hash string, maxItems, maxEdges int) (
 			o := occurrence{Ref: c.Ref, Name: c.Name, Version: c.Version, PURL: c.PURL, Supplier: c.Supplier.Name, Publisher: c.Publisher, CPE: c.CPE, Kind: c.Type, Scope: c.Scope, Hashes: c.Hashes, External: c.ExternalReferences}
 			var urls []struct{ Type, URL string }
 			if len(c.ExternalReferences) > 0 && json.Unmarshal(c.ExternalReferences, &urls) != nil {
-				return invalid
+				return errInvalid
 			}
 			for _, u := range urls {
 				if u.Type == "vcs" {
@@ -209,13 +247,13 @@ func parse(ctx context.Context, b []byte, hash string, maxItems, maxEdges int) (
 		}
 		if c := d.Metadata.Component; c != nil {
 			if walk(*c) != nil {
-				return nil, invalid
+				return nil, errInvalid
 			}
 			roots = append(roots, inv.Items[0].Ref)
 		}
 		for _, c := range d.Components {
 			if walk(c) != nil {
-				return nil, invalid
+				return nil, errInvalid
 			}
 		}
 		for _, r := range d.Dependencies {
@@ -246,7 +284,7 @@ func parse(ctx context.Context, b []byte, hash string, maxItems, maxEdges int) (
 				}
 			}
 			if add(o) != nil {
-				return nil, invalid
+				return nil, errInvalid
 			}
 		}
 		for _, r := range d.Relationships {
@@ -267,14 +305,14 @@ func parse(ctx context.Context, b []byte, hash string, maxItems, maxEdges int) (
 			}
 		}
 	default:
-		return nil, invalid
+		return nil, errInvalid
 	}
 	if len(inv.Items) == 0 || len(inv.Edges) > maxEdges || len(d.Relationships) > maxEdges || len(d.Dependencies) > maxEdges || ctx.Err() != nil {
-		return nil, invalid
+		return nil, errInvalid
 	}
 	if inv.Generated != "" {
 		if _, e := time.Parse(time.RFC3339, inv.Generated); e != nil {
-			return nil, invalid
+			return nil, errInvalid
 		}
 	}
 	adj := map[string][]string{}

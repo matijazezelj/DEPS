@@ -5,13 +5,14 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"github.com/jackc/pgx/v5"
 	"io"
 	"net/http"
 	"os"
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/jackc/pgx/v5"
 )
 
 var tibURL = strings.TrimRight(os.Getenv("TIB_URL"), "/")
@@ -51,11 +52,43 @@ func enrich(ctx context.Context, ids []string) (envelope, error) {
 	}
 	return data, nil
 }
-func refresh(ctx context.Context) error {
-	if !syncing.TryLock() {
-		return errors.New("already refreshing")
+
+type feedState struct {
+	Status   string
+	Complete bool
+}
+
+func (f feedState) fresh() bool { return f.Status == "fresh" && f.Complete }
+func (f feedState) usable(value *bool) bool {
+	return value != nil && (f.fresh() || *value && (f.Status == "stale" || f.Status == "fresh"))
+}
+func (v *intel) validate(kev, epss feedState) error {
+	var k struct{ Listed *bool }
+	var p struct {
+		Score, Percentile *float64
+		Scored            *bool
 	}
-	defer syncing.Unlock()
+	if json.Unmarshal(v.KEV, &k) != nil || json.Unmarshal(v.EPSS, &p) != nil {
+		return errInvalid
+	}
+	if !kev.usable(k.Listed) {
+		v.KEV = nil
+	}
+	if !epss.usable(p.Scored) {
+		v.EPSS = nil
+		return nil
+	}
+	if *p.Scored != (p.Score != nil) {
+		return errInvalid
+	}
+	for _, n := range []*float64{p.Score, p.Percentile} {
+		if n != nil && (*n < 0 || *n > 1) {
+			return errInvalid
+		}
+	}
+	return nil
+}
+func refresh(ctx context.Context) error {
 	rows, e := db.Query(ctx, "SELECT DISTINCT vulnerability FROM findings WHERE vulnerability LIKE 'CVE-%' ORDER BY 1")
 	if e != nil {
 		return e
@@ -75,37 +108,20 @@ func refresh(ctx context.Context) error {
 			return e
 		}
 		meta = data.Feeds
+		var kev, epss feedState
+		if json.Unmarshal(meta["kev"], &kev) != nil || json.Unmarshal(meta["epss"], &epss) != nil {
+			return errInvalid
+		}
+		if !kev.fresh() || !epss.fresh() {
+			status = "partial"
+		}
 		for _, id := range batch {
 			v, ok := data.Results[id]
 			if !ok {
-				return invalid
+				return errInvalid
 			}
-			var k struct{ Listed *bool }
-			var p struct {
-				Score  *float64
-				Scored *bool
-			}
-			if json.Unmarshal(v.KEV, &k) != nil || json.Unmarshal(v.EPSS, &p) != nil {
-				return invalid
-			}
-			for key, b := range map[string]*json.RawMessage{"kev": &v.KEV, "epss": &v.EPSS} {
-				var f struct {
-					Status   string
-					Complete bool
-				}
-				if json.Unmarshal(meta[key], &f) != nil {
-					return invalid
-				}
-				if f.Status != "fresh" || !f.Complete {
-					status = "partial"
-				}
-				listed := k.Listed
-				if key == "epss" {
-					listed = p.Scored
-				}
-				if listed == nil || !*listed && (!f.Complete || f.Status != "fresh") || f.Status == "unavailable" {
-					*b = nil
-				}
+			if e := v.validate(kev, epss); e != nil {
+				return e
 			}
 			updates = append(updates, []any{id, v.KEV, v.EPSS, data.Snapshot, v.KEV == nil || v.EPSS == nil})
 		}
@@ -129,11 +145,19 @@ func refresh(ctx context.Context) error {
 	})
 }
 func syncTIB() error {
+	if !syncing.TryLock() {
+		return errors.New("already refreshing")
+	}
+	defer syncing.Unlock()
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
 	e := refresh(ctx)
 	if e != nil {
-		db.Exec(context.Background(), `INSERT INTO integrations(source,status,attempted,failures) VALUES('tib','unavailable',now(),1) ON CONFLICT(source) DO UPDATE SET status='unavailable',attempted=now(),failures=integrations.failures+1`)
+		c, stop := context.WithTimeout(context.Background(), 3*time.Second)
+		defer stop()
+		if _, recordErr := db.Exec(c, `INSERT INTO integrations(source,status,attempted,failures) VALUES('tib','unavailable',now(),1) ON CONFLICT(source) DO UPDATE SET status='unavailable',attempted=now(),failures=integrations.failures+1`); recordErr != nil {
+			return recordErr
+		}
 	}
 	return e
 }

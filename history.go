@@ -4,13 +4,14 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"github.com/github/go-spdx/v2/spdxexp"
-	"github.com/jackc/pgx/v5"
-	"golang.org/x/mod/semver"
 	"net/http"
 	"os"
 	"slices"
 	"strings"
+
+	"github.com/github/go-spdx/v2/spdxexp"
+	"github.com/jackc/pgx/v5"
+	"golang.org/x/mod/semver"
 )
 
 func policy(expr string, rules map[string]string) string {
@@ -72,16 +73,31 @@ func direction(eco, a, b string) string {
 type change struct{ Identity, Change, Before, After string }
 
 func compare(ctx context.Context, tx pgx.Tx, a, b int64) ([]change, error) {
-	rows, e := tx.Query(ctx, `WITH attrs AS (
- SELECT document,identity,ecosystem,
- array_agg(DISTINCT version ORDER BY version) versions,
- string_agg(DISTINCT supplier,',' ORDER BY supplier) supplier,
- string_agg(DISTINCT hashes::text,',' ORDER BY hashes::text) hashes
+	// A new snapshot may have no planner statistics yet. Joining grouped results
+	// can then rescan an entire edge set per identity. Aggregate the three streams once.
+	rows, e := tx.Query(ctx, `WITH parts AS (
+ SELECT document,identity,ecosystem,version,supplier,hashes::text AS hashes,
+        NULL::text AS terms,NULL::text AS target
  FROM occurrences JOIN versions v ON v.id=version_id JOIN identities USING(identity)
- WHERE document IN ($1,$2) GROUP BY document,identity,ecosystem),
- lic AS (SELECT document,identity,string_agg(DISTINCT reason||'='||expression,',' ORDER BY reason||'='||expression) terms FROM declarations JOIN occurrences USING(document,ref) JOIN versions ON version_id=id WHERE document IN ($1,$2) GROUP BY document,identity),
- deps AS (SELECT e.document,v.identity,string_agg(DISTINCT t.identity,',' ORDER BY t.identity) targets FROM edges e JOIN occurrences o ON o.document=e.document AND o.ref=e.parent JOIN occurrences c ON c.document=e.document AND c.ref=e.child JOIN versions v ON v.id=o.version_id JOIN versions t ON t.id=c.version_id WHERE e.document IN ($1,$2) GROUP BY e.document,v.identity)
- SELECT document,identity,ecosystem,versions,supplier,hashes,coalesce(terms,''),coalesce(targets,'') FROM attrs LEFT JOIN lic USING(document,identity) LEFT JOIN deps USING(document,identity) ORDER BY identity`, a, b)
+ WHERE document IN ($1,$2)
+ UNION ALL
+ SELECT document,identity,NULL,NULL,NULL,NULL,reason||'='||expression,NULL
+ FROM declarations JOIN occurrences USING(document,ref) JOIN versions ON version_id=id
+ WHERE document IN ($1,$2)
+ UNION ALL
+ SELECT e.document,v.identity,NULL,NULL,NULL,NULL,NULL,t.identity
+ FROM edges e
+ JOIN occurrences o ON o.document=e.document AND o.ref=e.parent
+ JOIN occurrences c ON c.document=e.document AND c.ref=e.child
+ JOIN versions v ON v.id=o.version_id JOIN versions t ON t.id=c.version_id
+ WHERE e.document IN ($1,$2))
+ SELECT document,identity,max(ecosystem),
+ array_agg(DISTINCT version ORDER BY version) FILTER (WHERE version IS NOT NULL),
+ string_agg(DISTINCT supplier,',' ORDER BY supplier),
+ string_agg(DISTINCT hashes,',' ORDER BY hashes),
+ coalesce(string_agg(DISTINCT terms,',' ORDER BY terms),''),
+ coalesce(string_agg(DISTINCT target,',' ORDER BY target),'')
+ FROM parts GROUP BY identity,document ORDER BY identity`, a, b)
 	if e != nil {
 		return nil, e
 	}
@@ -175,6 +191,23 @@ func diff(w http.ResponseWriter, r *http.Request, offset, limit int) {
 		dbError(w, e)
 		return
 	}
+	rows, e := tx.Query(ctx, `WITH matches AS (
+ SELECT DISTINCT document,identity,version,vulnerability FROM findings JOIN inventory USING(document,ref) WHERE document IN ($1,$2))
+ SELECT DISTINCT identity,'newly_vulnerable','',vulnerability FROM matches n WHERE document=$2
+ AND NOT EXISTS(SELECT FROM matches old WHERE old.document=$1 AND old.identity=n.identity AND old.vulnerability=n.vulnerability)
+ UNION SELECT DISTINCT identity,'vulnerable_component_removed',vulnerability,'' FROM matches old WHERE document=$1
+ AND NOT EXISTS(SELECT FROM inventory n WHERE n.document=$2 AND n.identity=old.identity AND n.version=old.version)
+ ORDER BY 1,2,3,4`, ids[0], ids[1])
+	if e != nil {
+		dbError(w, e)
+		return
+	}
+	extra, e := pgx.CollectRows(rows, pgx.RowToStructByPos[change])
+	if e != nil {
+		dbError(w, e)
+		return
+	}
+	out = append(out, extra...)
 	offset = min(offset, len(out))
 	page := out[offset : offset+min(limit, len(out)-offset)]
 	b, _ := json.Marshal(page)
@@ -182,5 +215,5 @@ func diff(w http.ResponseWriter, r *http.Request, offset, limit int) {
 		fail(w, 413, "reduce page size")
 		return
 	}
-	w.Write(b)
+	respond(w, json.RawMessage(b))
 }

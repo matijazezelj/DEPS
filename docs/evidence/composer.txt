@@ -1,0 +1,49 @@
+test_collisions (test_compose.ComposerTest.test_collisions) ... ok
+test_discovery (test_compose.ComposerTest.test_discovery) ... ok
+test_namespace (test_compose.ComposerTest.test_namespace) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.017s
+
+OK
+iab-vib-east qa configured sources iab-vib-east-metrics dashboards 1
+iab-vib-east qa configured sources iab-vib-east-metrics dashboards 1
+iab-vib-prod prod configured sources iab-vib-prod-metrics dashboards 1
+iab-vib-east qa configured sources iab-vib-east-metrics dashboards 1
+iab-vib-east qa configured sources iab-vib-east-metrics dashboards 1
+iab-vib-east qa unavailable sources iab-vib-east-metrics dashboards 1
+iab-vib-east qa configured sources iab-vib-east-metrics dashboards 1
+iab-vib-west qa configured sources iab-vib-west-metrics dashboards 1
+generated .shared/current
+unchanged
+iab-vib-east qa configured sources iab-vib-east-metrics dashboards 1
+iab-vib-east qa configured sources iab-vib-east-metrics dashboards 1
+iab-vib-west qa configured sources iab-vib-west-metrics dashboards 1
+generated .shared/current
+python3 shared/compose.py discover
+iab-deps-lab test healthy sources iab-deps-lab-metrics iab-deps-lab-inventory dashboards 6
+iab-vib-lab test unconfigured sources iab-vib-lab-metrics dashboards 1
+iab-tib-lab test unconfigured sources iab-tib-lab-metrics dashboards 2
+python3 shared/compose.py validate
+iab-deps-lab test configured sources iab-deps-lab-metrics iab-deps-lab-inventory dashboards 6
+iab-vib-lab test configured sources iab-vib-lab-metrics dashboards 1
+iab-tib-lab test configured sources iab-tib-lab-metrics dashboards 2
+python3 shared/compose.py plan
+iab-deps-lab test configured sources iab-deps-lab-metrics iab-deps-lab-inventory dashboards 6
+iab-vib-lab test configured sources iab-vib-lab-metrics dashboards 1
+iab-tib-lab test configured sources iab-tib-lab-metrics dashboards 2
+python3 shared/compose.py apply
+iab-deps-lab test configured sources iab-deps-lab-metrics iab-deps-lab-inventory dashboards 6
+iab-vib-lab test configured sources iab-vib-lab-metrics dashboards 1
+iab-tib-lab test configured sources iab-tib-lab-metrics dashboards 2
+unchanged
+python3 shared/compose.py reconcile
+iab-deps-lab test configured sources iab-deps-lab-metrics iab-deps-lab-inventory dashboards 6
+iab-vib-lab test configured sources iab-vib-lab-metrics dashboards 1
+iab-tib-lab test configured sources iab-tib-lab-metrics dashboards 2
+unchanged
+python3 shared/compose.py reconcile
+iab-deps-lab test configured sources iab-deps-lab-metrics iab-deps-lab-inventory dashboards 6
+iab-vib-lab test configured sources iab-vib-lab-metrics dashboards 1
+iab-tib-lab test configured sources iab-tib-lab-metrics dashboards 2
+unchanged

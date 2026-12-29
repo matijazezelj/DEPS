@@ -1,0 +1,3 @@
+# Contributing
+
+Use a dedicated branch and keep changes scoped to DEPS. Preserve existing project ownership and token boundaries. Add a failing regression test for bug fixes. Use Go 1.27.5, Python 3.11+ and Docker Compose. Run gofmt, make test and docker compose config --quiet after make setup. Never commit generated secrets or real inventories. Append versioned migrations and test on a restored copy. Run ISOLATED=yes make smoke only against an expendable stack. Use tests/grafana.py with requests installed to execute dashboard queries. Include evidence and limitations in the review. No telemetry, untrusted URL fetches or externally published artifacts.

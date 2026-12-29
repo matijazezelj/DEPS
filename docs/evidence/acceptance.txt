@@ -1,0 +1,97 @@
+setup repeat preserves .env and verifier file
+{}
+python3 tests/smoke.py
+PASS scopes, revocation, duplicate concurrency, invalid rollback, graph, diff, SPDX revision, pagination, aliases, re-evaluation
+{
+  "job": 50,
+  "document": 29,
+  "revision": 1,
+  "duplicate": true
+}
+{
+  "job": 51,
+  "document": 30,
+  "revision": 1,
+  "duplicate": true
+}
+{
+  "job": 52,
+  "document": 36,
+  "revision": 2,
+  "duplicate": false
+}
+[
+  {
+    "id": 36,
+    "project": "deps-container",
+    "release": "0.1.0-dev",
+    "revision": 2,
+    "discrepancy": true,
+    "sha256": "e7b4b3deb8105b6db0648d4999df1811287f47e354f65609a994eb5958e9f7ca",
+    "format": "CycloneDX-1.7",
+    "serial": "urn:uuid:5a8529cf-9adb-49c2-8d94-5a80ad8e2f27",
+    "identifier": "1",
+    "generated": "2026-12-29T11:51:12+00:00",
+    "imported": "2026-12-29T11:51:12.669666+00:00",
+    "components": 14,
+    "relationships": 11,
+    "gaps": 4
+  },
+  {
+    "id": 31,
+    "project": "deps-container",
+    "release": "0.1.0-dev",
+    "revision": 1,
+    "discrepancy": false,
+    "sha256": "26a5923d8c192c3d6caacf27f13ed7dcf060b09f7b1672a794d5416bb4cd7bc2",
+    "format": "CycloneDX-1.7",
+    "serial": "urn:uuid:2e03e3ff-2ec1-40fd-8c97-59ee6ff240d5",
+    "identifier": "1",
+    "generated": "2026-12-29T11:46:38+00:00",
+    "imported": "2026-12-29T11:46:38.414921+00:00",
+    "components": 14,
+    "relationships": 11,
+    "gaps": 4
+  }
+]
+{}
+[
+  {
+    "project": "shop",
+    "kev": true,
+    "epss": 0.87,
+    "intelligence_stale": false
+  }
+]
+ Container depslab29-tib-1 Stopping
+ Container depslab29-tib-1 Stopped
+DEPS returned HTTP 503
+make: *** [refresh] Error 1
+[
+  {
+    "project": "shop",
+    "kev": true,
+    "epss": 0.87,
+    "intelligence_stale": true
+  }
+]
+{
+  "job": 53,
+  "document": 37,
+  "revision": 1,
+  "duplicate": false
+}
+ Container depslab29-tib-1 Starting
+ Container depslab29-tib-1 Started
+{}
+[
+  {
+    "project": "offline-final",
+    "kev": true,
+    "epss": 0.87,
+    "intelligence_stale": false
+  }
+]
+42 queries verified in 0.844 seconds
+96 queries verified in 1.999 seconds
+96 queries verified in 6.291 seconds

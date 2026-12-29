@@ -1,0 +1,46 @@
+['deps-explorer', 'deps-licenses', 'deps-health', 'deps-inventory', 'deps-changes', 'deps-exposure']
+deps-explorer Search packages · exact name 1 frames
+deps-explorer Affected projects and deployment observations 1 frames
+deps-explorer Reported edges 1 frames
+deps-licenses Unknown 1 frames
+deps-licenses Review required 1 frames
+deps-licenses Restricted 1 frames
+deps-licenses Missing 1 frames
+deps-licenses Distribution by expression and source 1 frames
+deps-licenses Projects needing review 1 frames
+deps-licenses Changed terms 1 frames
+deps-health Freshness · expected projects 1 frames
+deps-health Intelligence and collector failures 1 frames
+deps-health Successful imports / s 1 frames
+deps-health Failed imports / s 1 frames
+deps-health Imports in progress 1 frames
+deps-health Database bytes 1 frames
+deps-health Mean duration · seconds 1 frames
+deps-health Inventory occurrences 1 frames
+deps-health Matched occurrences · historical snapshots 1 frames
+deps-health KEV matches · last known 1 frames
+deps-inventory Projects 1 frames
+deps-inventory Releases 1 frames
+deps-inventory Unique components 1 frames
+deps-inventory Occurrences 1 frames
+deps-inventory SBOM coverage · latest import per project 1 frames
+deps-inventory Dependency depth by ecosystem 1 frames
+deps-inventory Most used components · all revisions 1 frames
+deps-inventory Recent imports 1 frames
+deps-changes Compare consecutive imports · inventory 1 frames
+deps-changes Relationships, suppliers, hashes and licences 1 frames
+deps-changes Exposure changes under current advisories 1 frames
+deps-changes Different SBOMs for a release 1 frames
+deps-exposure Vulnerabilities 1 frames
+deps-exposure Component identities 1 frames
+deps-exposure Projects 1 frames
+deps-exposure Critical or high 1 frames
+deps-exposure Known exploited 1 frames
+deps-exposure Ransomware 1 frames
+deps-exposure Remediation queue · KEV then EPSS · all snapshots 1 frames
+deps-exposure Fix availability · no listed fix is inconclusive 1 frames
+deps-exposure Exploitation evidence 1 frames
+deps-exposure Advisory coverage · local selection only 1 frames
+42 queries verified in 3.047 seconds
+[]
+6|222000|151320255

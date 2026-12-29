@@ -1,0 +1,41 @@
+VIB scanner container test suite
+----------------------------------------------------------------------
+Ran 69 tests in 0.204s
+
+OK
+TIB collector container test suite
+----------------------------------------------------------------------
+Ran 90 tests in 1.556s
+
+OK
+vib
+vib-victoriametrics
+vib-grafana
+vib-scanner
+Default Compose valid
+DEPS overlay valid
+tib
+tib-data-owner
+tib-victoriametrics
+tib-collector
+tib-grafana
+Default Compose valid
+Offline Trivy go.mod licence and vulnerability scan
+Version: 0.77.0
+Vulnerability DB:
+  Version: 2
+  UpdatedAt: 2026-12-25 07:10:55.02000661 +0000 UTC
+  NextUpdate: 2026-12-26 07:10:55.020006039 +0000 UTC
+  DownloadedAt: 2026-12-25 12:08:38.888315 +0000 UTC
+lang-pkgs	0	0
+license	0	10
+github.com/github/go-spdx/v2	MIT
+github.com/jackc/pgx/v5	MIT
+github.com/package-url/packageurl-go	MIT
+golang.org/x/mod	BSD-3-Clause
+golang.org/x/time	BSD-3-Clause
+github.com/jackc/pgpassfile	MIT
+github.com/jackc/pgservicefile	MIT
+github.com/jackc/puddle/v2	MIT
+golang.org/x/sync	BSD-3-Clause
+golang.org/x/text	BSD-3-Clause
