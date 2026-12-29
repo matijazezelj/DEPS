@@ -17,7 +17,7 @@ make osv FILE=tests/osv.json
 CHECK_EVIDENCE=yes python3 tests/grafana.py
 ```
 
-The smoke suite inserts synthetic advisories. For a real module comparison copy go.mod to a disposable directory, generate a CycloneDX file with trivy fs --offline-scan --skip-db-update --scanners vuln -f cyclonedx against the copy, change the x/time version in the copy and regenerate. Import the two files as different releases and compare. The recorded test used v0.15.0 then v0.16.0.
+The smoke suite inserts synthetic advisories and replaces the full release catalogue with a fixture. The Grafana checks verify totals, the gap breakdown and the distinction between catalogue and observed versions. For a real module comparison copy go.mod to a disposable directory, generate a CycloneDX file with trivy fs --offline-scan --skip-db-update --scanners vuln -f cyclonedx against the copy, change the x/time version in the copy and regenerate. Import the two files as different releases and compare. The recorded test used v0.15.0 then v0.16.0.
 
 ## Scanner and intelligence
 

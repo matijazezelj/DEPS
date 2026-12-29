@@ -29,6 +29,44 @@ paths:
           description: Plain text
         '503':
           description: Unavailable
+  /api/v1/catalogue:
+    put:
+      summary: Replace the entire operator release catalogue (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [as_of, versions]
+              properties:
+                as_of:
+                  type: string
+                  format: date-time
+                  description: Must be no later than now and at least as recent as the stored catalogue.
+                versions:
+                  type: array
+                  minItems: 1
+                  description: One stable three-part release per Go or npm PURL identity, up to the configured component limit.
+                  items:
+                    type: string
+                    example: pkg:npm/paper@1.10.0
+      responses:
+        '200':
+          description: Number of catalogue entries installed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  versions:
+                    type: integer
+        '409':
+          description: Older than the current catalogue
+        '422':
+          description: Invalid catalogue or unsupported version
+        default:
+          description: Error. See docs/api.md
   /api/v1/sboms:
     post:
       summary: Import raw JSON with project upload or admin scope

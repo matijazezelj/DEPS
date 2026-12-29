@@ -59,12 +59,14 @@ type occurrence struct {
 	Parent                                                                                       string
 }
 type edge struct{ From, To string }
+type gap struct{ Ref, Reason string }
 type inventory struct {
 	Format, Serial, Identifier, Generated string
 	Tools                                 any
 	Items                                 []occurrence
 	Edges                                 []edge
 	Gaps                                  int
+	GapDetails                            map[gap]int
 }
 
 var errInvalid = errors.New("invalid or unsupported SBOM")
@@ -156,7 +158,11 @@ func parse(ctx context.Context, b []byte, hash string, maxItems, maxEdges int) (
 	if checkJSON(ctx, b, maxItems+1, maxEdges) != nil || json.Unmarshal(b, &d) != nil {
 		return nil, errInvalid
 	}
-	inv := &inventory{}
+	inv := &inventory{GapDetails: make(map[gap]int)}
+	recordGap := func(ref, reason string) {
+		inv.Gaps++
+		inv.GapDetails[gap{ref, reason}]++
+	}
 	refs := map[string]int{}
 	roots := []string{}
 	add := func(o occurrence) error {
@@ -165,7 +171,7 @@ func parse(ctx context.Context, b []byte, hash string, maxItems, maxEdges int) (
 		}
 		if o.Ref == "" {
 			o.Ref = fmt.Sprintf("#missing-%d", len(inv.Items))
-			inv.Gaps++
+			recordGap(o.Ref, "Missing component reference")
 		} else if strings.HasPrefix(o.Ref, "#missing-") {
 			return errInvalid
 		}
@@ -177,9 +183,15 @@ func parse(ctx context.Context, b []byte, hash string, maxItems, maxEdges int) (
 				return errInvalid
 			}
 		}
+		reason := "Missing PURL"
 		if o.PURL != "" {
 			p, e := purl.FromString(o.PURL)
-			if e == nil && (p.Version == "" || o.Version == "" || p.Version == o.Version) {
+			switch {
+			case e != nil:
+				reason = "Invalid PURL"
+			case p.Version != "" && o.Version != "" && p.Version != o.Version:
+				reason = "PURL version conflict"
+			default:
 				if o.Version == "" {
 					o.Version = p.Version
 				}
@@ -193,10 +205,10 @@ func parse(ctx context.Context, b []byte, hash string, maxItems, maxEdges int) (
 		}
 		if o.Identity == "" {
 			o.Identity = "local:" + hash + ":" + o.Ref
-			inv.Gaps++
+			recordGap(o.Ref, reason)
 		}
 		if o.Version == "" {
-			inv.Gaps++
+			recordGap(o.Ref, "Missing version")
 		}
 		refs[o.Ref] = len(inv.Items)
 		inv.Items = append(inv.Items, o)
@@ -224,10 +236,11 @@ func parse(ctx context.Context, b []byte, hash string, maxItems, maxEdges int) (
 					o.Source = u.URL
 				}
 			}
+			empty := 0
 			for _, l := range c.Licenses {
 				s := first(l.Expression, l.License.ID, l.License.Name)
 				if s == "" {
-					inv.Gaps++
+					empty++
 					continue
 				}
 				if first(l.Acknowledgement, l.License.Acknowledgement) == "concluded" {
@@ -238,6 +251,9 @@ func parse(ctx context.Context, b []byte, hash string, maxItems, maxEdges int) (
 			}
 			if err := add(o); err != nil {
 				return err
+			}
+			for range empty {
+				recordGap(inv.Items[len(inv.Items)-1].Ref, "Empty licence entry")
 			}
 			for _, child := range c.Components {
 				if e := walk(child); e != nil {
@@ -325,8 +341,16 @@ func parse(ctx context.Context, b []byte, hash string, maxItems, maxEdges int) (
 	for _, e := range inv.Edges {
 		_, a := refs[e.From]
 		_, b := refs[e.To]
-		if !a || !b || strings.HasPrefix(e.From, "#missing-") || strings.HasPrefix(e.To, "#missing-") {
-			inv.Gaps++
+		if !a || strings.HasPrefix(e.From, "#missing-") {
+			if b && !strings.HasPrefix(e.To, "#missing-") {
+				recordGap(e.To, "Unresolved dependency source")
+			} else {
+				recordGap("", "Unresolved dependency endpoints")
+			}
+			continue
+		}
+		if !b || strings.HasPrefix(e.To, "#missing-") {
+			recordGap(e.From, "Unresolved dependency target")
 			continue
 		}
 		if !seen[e] {

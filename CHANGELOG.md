@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Reconcile all dependency depths with the inventory total. Link project and import gap counts to individual reasons.
+- Compare the latest imports with an optional offline Go and npm release catalogue. Show higher versions observed in other SBOMs separately. Migration 7 adds reporting views and reconstructs gap details.
+
 ## v0.1.0 · 2026-12-29
 
 Initial source release for a single DEPS application instance.

@@ -14,6 +14,10 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 action = sys.argv[1]
 method = "POST" if action in ("import", "osv", "refresh", "register") else "GET"
+if action == "catalogue":
+    if os.getenv("CONFIRM") != "yes":
+        sys.exit("Replacing the full release catalogue requires CONFIRM=yes")
+    method = "PUT"
 endpoint = {"import": "sboms", "register": "projects"}.get(action, action)
 env = {}
 if Path(".env").exists():
@@ -24,7 +28,7 @@ if Path(".env").exists():
     )
 env.update(os.environ)
 url = env.get("DEPS_URL", "http://127.0.0.1:" + env.get("API_PORT", "18440"))
-key = "admin" if method == "POST" else "reader"
+key = "reader" if method == "GET" else "admin"
 token = (
     Path(env.get("DEPS_TOKEN_FILE", ".secrets/" + key + ".token")).read_text().strip()
 )
@@ -50,7 +54,9 @@ fields = {
     "DEPENDENCY": "dependency",
 }
 query = urllib.parse.urlencode({v: env[k] for k, v in fields.items() if env.get(k)})
-data = Path(env["FILE"]).read_bytes() if action in ("import", "osv") else None
+data = (
+    Path(env["FILE"]).read_bytes() if action in ("import", "osv", "catalogue") else None
+)
 req = urllib.request.Request(
     url.rstrip("/") + "/api/v1/" + endpoint + "?" + query,
     method=method,

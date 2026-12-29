@@ -1,4 +1,4 @@
-reports = import projects register components documents releases observations history edges paths details licenses findings changes exposure-changes diff impact vulnerabilities finding-history integration-status coverage imports osv refresh
+reports = import projects register components documents releases observations history edges paths details licenses findings changes exposure-changes diff impact vulnerabilities finding-history integration-status coverage imports osv refresh catalogue
 .PHONY: setup up update backup restore status logs uninstall test smoke sbom $(reports)
 setup:
 	@python3 scripts/setup.py

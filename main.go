@@ -242,7 +242,8 @@ func api(w http.ResponseWriter, r *http.Request) {
 		fail(w, 401, "authentication required")
 		return
 	}
-	if (r.Method == "POST" && (key == "osv" || key == "sboms")) || (r.Method == "GET" && key == "diff") {
+	catalogueWrite := r.Method == "PUT" && key == "catalogue" && scope == "admin"
+	if catalogueWrite || (r.Method == "POST" && (key == "osv" || key == "sboms")) || (r.Method == "GET" && key == "diff") {
 		select {
 		case slots <- struct{}{}:
 			defer func() { <-slots }()
@@ -250,6 +251,10 @@ func api(w http.ResponseWriter, r *http.Request) {
 			fail(w, 429, "busy")
 			return
 		}
+	}
+	if catalogueWrite {
+		replaceCatalogue(w, r, actor)
+		return
 	}
 	if r.Method == "POST" && scope == "admin" {
 		switch key {

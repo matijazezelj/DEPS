@@ -31,6 +31,7 @@ for d in boards:
                     t["rawSql"]
                     .replace("${project:sqlstring}", "''")
                     .replace("${component:sqlstring}", "''")
+                    .replace("${document:sqlstring}", "''")
                 )
             if "expr" in t:
                 t["expr"] = (
@@ -83,3 +84,53 @@ if os.getenv("CHECK_EVIDENCE") == "yes":
     assert sorted(columns["evidence"]) == ["build", "kubernetes"], columns["evidence"]
     assert set(columns["source"]) == {"fixture"}
     print("PASS Component Explorer distinguishes build and Kubernetes observations")
+
+    inventory = get("/api/dashboards/uid/deps-inventory")["dashboard"]
+    panels = {p["id"]: p for p in inventory["panels"]}
+
+    def inventory_rows(panel, project="", document=""):
+        q = panels[panel]["targets"][0].copy()
+        q["rawSql"] = (
+            q["rawSql"]
+            .replace("${project:sqlstring}", f"'{project}'")
+            .replace("${document:sqlstring}", f"'{document}'")
+        )
+        result = s.post(g + "/api/ds/query", json={"queries": [q]})
+        result.raise_for_status()
+        frame = result.json()["results"]["A"]["frames"][0]
+        names = [f["name"] for f in frame["schema"]["fields"]]
+        return [
+            dict(zip(names, row, strict=True))
+            for row in zip(*frame["data"]["values"], strict=True)
+        ]
+
+    for project in ("", "fresh-old"):
+        total = inventory_rows(4, project)[0]["count"]
+        summary, *groups = inventory_rows(6, project)
+        assert summary["total"] == total == sum(row["total"] for row in groups)
+        assert (
+            sum(summary[k] for k in ("roots", "direct", "transitive", "unknown"))
+            == total
+        )
+    rows = {r["component"]: r for r in inventory_rows(9, "fresh-old")}
+    paper = rows["paper"]
+    assert paper["Newer available"] == "1.10.0" and paper["Seen elsewhere"] == "1.1.0"
+    assert paper["Versions"] == 2 and paper["Projects"] >= 2
+    assert rows["ink"]["Newer available"] == "No newer listed"
+    dual = inventory_rows(9, "fresh-dual")
+    assert len(dual) == 2 and all(
+        row["Newer available"] == "Unknown"
+        and row["Seen elsewhere"] is None
+        and row["Versions"] is None
+        for row in dual
+    )
+    assert (
+        rows["shop"]["installed"] == "Missing" and rows["shop"]["licence"] == "Unknown"
+    )
+    source = inventory_rows(8, "fresh-old")[0]
+    gaps = inventory_rows(10, "fresh-old", source["document"])
+    assert sum(g["gaps"] for g in gaps) == source["gaps"] == 1
+    assert gaps[0]["reason"] == "Missing version" and gaps[0]["component"] == "shop"
+    print(
+        "PASS depth reconciliation, catalogue vs observed versions, cross-project spread, missing metadata and gap details"
+    )

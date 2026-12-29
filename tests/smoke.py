@@ -27,11 +27,12 @@ def auth(user):
     return Path(".secrets", user + ".token").read_text().strip()
 
 
-def request(path, data=None, user="admin", status=200):
+def request(path, data=None, user="admin", status=200, method=None):
     token = auth(user) if user else "invalid"
     req = urllib.request.Request(
         base + path,
         data=data,
+        method=method,
         headers={
             "Authorization": "Bearer " + token,
             "Content-Type": "application/json",
@@ -66,6 +67,7 @@ subprocess.run(
 user = project.replace("-", "_")
 time.sleep(0.5)
 request("projects", user=user, status=403)
+request("catalogue", fixture("catalogue"), user=user, status=403, method="PUT")
 request("sboms?project=other&release=a", fixture("one"), user, 403)
 with concurrent.futures.ThreadPoolExecutor(2) as pool:
     receipts = list(
@@ -142,3 +144,21 @@ for kind in ("build", "kubernetes"):
 observed = request("impact?project=evidence-test&name=binder")
 assert {row["evidence"] for row in observed} == {"build", "kubernetes"}, observed
 print("PASS build and runtime evidence with coinciding timestamps")
+
+catalogue = fixture("catalogue")
+request("catalogue", catalogue, user="reader", status=403, method="PUT")
+request("catalogue", catalogue, method="PUT")
+request("catalogue", catalogue.replace(b"1.10.0", b"vague"), status=422, method="PUT")
+request("catalogue", catalogue.replace(b"2026-", b"2025-"), status=409, method="PUT")
+request("sboms?project=fresh-old&release=one", fixture("one"))
+request("sboms?project=fresh-new&release=two", fixture("two"))
+dual = {
+    "bomFormat": "CycloneDX",
+    "specVersion": "1.6",
+    "components": [
+        {"name": "local", "bom-ref": v, "purl": "pkg:npm/local@" + v}
+        for v in ("1.0.0", "2.0.0")
+    ],
+}
+request("sboms?project=fresh-dual&release=one", json.dumps(dual).encode())
+print("PASS operator catalogue scope and invalid or older replacement rejection")

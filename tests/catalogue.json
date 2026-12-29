@@ -1,0 +1,4 @@
+{
+  "as_of": "2026-12-01T00:00:00Z",
+  "versions": ["pkg:npm/paper@1.10.0", "pkg:npm/ink@2.0.0"]
+}

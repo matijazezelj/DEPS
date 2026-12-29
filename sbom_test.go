@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"maps"
 	"os"
 	"strings"
 	"testing"
@@ -117,5 +118,24 @@ func TestAmbiguousIdentity(t *testing.T) {
 		if _, err := parse(t.Context(), []byte(raw), "", 5, 5); err == nil {
 			t.Error("accepted ambiguous identifiers")
 		}
+	}
+}
+
+func TestGapDetails(t *testing.T) {
+	b := []byte(`{"bomFormat":"CycloneDX","specVersion":"1.6","components":[{"name":"orphan","licenses":[{},{}]},{"name":"bad","bom-ref":"b","version":"1","purl":"pkg:npm/b@2"}],"dependencies":[{"ref":"b","dependsOn":["gone"]}]}`)
+	inv, err := parse(t.Context(), b, digest(b), 5, 5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[gap]int{
+		{"#missing-0", "Missing component reference"}: 1,
+		{"#missing-0", "Missing PURL"}:                1,
+		{"#missing-0", "Missing version"}:             1,
+		{"#missing-0", "Empty licence entry"}:         2,
+		{"b", "PURL version conflict"}:                1,
+		{"b", "Unresolved dependency target"}:         1,
+	}
+	if inv.Gaps != 7 || !maps.Equal(inv.GapDetails, want) {
+		t.Fatalf("gaps: %d %+v", inv.Gaps, inv.GapDetails)
 	}
 }

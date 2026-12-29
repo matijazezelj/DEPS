@@ -44,6 +44,11 @@ func migrate(ctx context.Context) error {
 			if _, e = tx.Exec(ctx, string(sql)); e != nil {
 				return e
 			}
+			if file.Name() == "007.sql" {
+				if e = backfillGaps(ctx, tx); e != nil {
+					return e
+				}
+			}
 			if _, e = tx.Exec(ctx, "INSERT INTO schema_versions VALUES($1)", n+i+1); e != nil {
 				return e
 			}
@@ -82,6 +87,9 @@ func store(ctx context.Context, tx pgx.Tx, s submission, hash string, b []byte, 
 			return e
 		}
 		if e = insertItems(ctx, tx, r.Document, inv); e != nil {
+			return e
+		}
+		if e = storeGaps(ctx, tx, r.Document, inv.GapDetails); e != nil {
 			return e
 		}
 		if e = declarations(ctx, tx, r.Document, inv); e != nil {
@@ -137,4 +145,45 @@ func insertItems(ctx context.Context, tx pgx.Tx, id int64, inv *inventory) error
 	}
 	_, e = tx.CopyFrom(ctx, pgx.Identifier{"edges"}, []string{"document", "parent", "child"}, pgx.CopyFromSlice(len(inv.Edges), func(i int) ([]any, error) { a := inv.Edges[i]; return []any{id, a.From, a.To}, nil }))
 	return e
+}
+
+func storeGaps(ctx context.Context, tx pgx.Tx, id int64, counts map[gap]int) error {
+	if len(counts) == 0 {
+		return nil
+	}
+	rows := make([][]any, 0, len(counts))
+	for g, count := range counts {
+		rows = append(rows, []any{id, g.Ref, g.Reason, count})
+	}
+	_, err := tx.CopyFrom(ctx, pgx.Identifier{"import_gaps"}, []string{"document", "ref", "reason", "amount"}, pgx.CopyFromRows(rows))
+	return err
+}
+
+// Earlier imports stored only a count. Reuse the bounded parser one document at a time.
+func backfillGaps(ctx context.Context, tx pgx.Tx) error {
+	var id int64
+	for {
+		var raw []byte
+		var count int
+		var hash string
+		err := tx.QueryRow(ctx, `SELECT id,gaps,sha256,CASE WHEN octet_length(raw)<=$2 THEN raw END
+ FROM documents WHERE id>$1 AND gaps>0 ORDER BY id LIMIT 1`, id, maxBytes).Scan(&id, &count, &hash, &raw)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		c, cancel := context.WithTimeout(ctx, timeout)
+		inv, err := parse(c, raw, hash, maxItems, maxEdges)
+		cancel()
+		if err == nil && inv.Gaps == count {
+			err = storeGaps(ctx, tx, id, inv.GapDetails)
+		} else {
+			_, err = tx.Exec(ctx, "INSERT INTO import_gaps VALUES($1,'','Historical detail unavailable',$2)", id, count)
+		}
+		if err != nil {
+			return err
+		}
+	}
 }

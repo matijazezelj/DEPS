@@ -4,7 +4,7 @@ Self-hosted SBOM inventory, dependency history and local advisory correlation. *
 
 [Quick start](#quick-start) · [API and CLI](docs/api.md) · [Architecture](docs/adr-001.md) · [Operations](docs/operations.md) · [Security](SECURITY.md) · [Verification](docs/verification.md)
 
-![Software Inventory in Grafana](docs/evidence/inventory.png)
+![Software Inventory in Grafana with a synthetic release catalogue](docs/evidence/inventory-freshness.png)
 
 ## Quick start
 
@@ -43,7 +43,11 @@ flowchart LR
 
 An immutable document belongs to a release. Versions belong to package identities. Occurrences and edges belong to one document. Observations attach a source, host or cluster, timestamp and image evidence to that document. Scanning and runtime vulnerability closure remain VIB responsibilities. TIB owns KEV and EPSS feeds. CIB owns container compliance. XIB can provision a shared Grafana from reviewed local manifests.
 
-The six dashboards cover [inventory](docs/evidence/inventory.png), [components](docs/evidence/explorer.png), [exposure](docs/evidence/exposure.png), [licences](docs/evidence/licenses.png), [changes](docs/evidence/changes.png) and [health](docs/evidence/health.png). Counts span stored snapshots, including superseded revisions. Use release filters in the API to scope investigations. A historical observation cannot tell you what is running now.
+The six dashboards cover [inventory](docs/evidence/inventory-freshness.png), [components](docs/evidence/explorer.png), [exposure](docs/evidence/exposure.png), [licences](docs/evidence/licenses.png), [changes](docs/evidence/changes.png) and [health](docs/evidence/health.png). Counts span stored snapshots, including superseded revisions. The first dependency depth row reconciles roots, direct, transitive and unknown occurrences across all ecosystems. Smaller ecosystems beyond the first 98 roll up into Other.
+
+Click **gaps** in SBOM coverage for the whole project or in Recent imports for one document. [SBOM gap details](docs/evidence/inventory-gaps.png) shows up to 500 grouped reasons. A component can have several gaps. Missing licence metadata is tracked separately from parser gaps. On upgrade, DEPS rechecks stored documents with gaps under the configured import limits. If the count cannot be reproduced, the original total remains visible as “Historical detail unavailable”.
+
+**Dependency freshness** compares each project's latest import with an optional [operator release catalogue](docs/api.md#release-catalogue). It shows up to 200 rows, prioritising available updates, higher versions observed elsewhere, version differences across projects and missing metadata. Import order does not establish which version is running.
 
 ## Before deployment
 
