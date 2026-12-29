@@ -14,7 +14,7 @@ make import FILE=tests/one.json PROJECT=shop VERSION=one
 make import FILE=tests/two.json PROJECT=shop VERSION=two
 make diff PROJECT=shop FROM=one TO=two
 make osv FILE=tests/osv.json
-python3 tests/grafana.py
+CHECK_EVIDENCE=yes python3 tests/grafana.py
 ```
 
 The smoke suite inserts synthetic advisories. For a real module comparison copy go.mod to a disposable directory, generate a CycloneDX file with trivy fs --offline-scan --skip-db-update --scanners vuln -f cyclonedx against the copy, change the x/time version in the copy and regenerate. Import the two files as different releases and compare. The recorded test used v0.15.0 then v0.16.0.

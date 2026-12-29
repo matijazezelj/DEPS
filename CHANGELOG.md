@@ -1,10 +1,13 @@
 # Changelog
 
-## Unreleased · target v0.1.0
+## v0.1.0 · 2026-12-29
 
-- Added bounded CycloneDX and SPDX JSON imports, project inventory, graph paths, history, policy and release comparison.
-- Added local OSV record correlation and optional TIB enrichment.
-- Added an authenticated API, automation commands, PostgreSQL recovery and six provisioned Grafana dashboards.
-- Prepared optional VIB and shared Grafana integrations on separate local branches.
+Initial source release for a single DEPS application instance.
 
-Release acceptance remains open. See docs/verification.md.
+- Import bounded CycloneDX and SPDX JSON documents with scoped credentials, immutable revisions and transactional publication.
+- Inspect project history, package versions, dependency paths, reverse edges, licence decisions and release differences.
+- Match operator-selected local OSV records. Optionally enrich CVE aliases using the TIB schema 1 batch API with separate KEV and EPSS provenance.
+- Explore reports in six Grafana dashboards, the HTTP API and the CLI. Keep build and runtime evidence distinct.
+- Deploy with Docker Compose and back up or restore local PostgreSQL inventories. The initial release applies migrations 1–6.
+
+VIB auto-submission and the XIB shared composer require separate sibling changes. No advisory dataset or container image is distributed in this release. Review [coverage](docs/model.md), [security](SECURITY.md) and [verification](docs/verification.md) before deployment.

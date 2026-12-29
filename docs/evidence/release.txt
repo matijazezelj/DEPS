@@ -1,0 +1,198 @@
+External PostgreSQL verify-full, isolated CA and separate Grafana
+python3 tests/smoke.py
+PASS scopes, revocation, duplicate concurrency, invalid rollback, graph, diff, SPDX revision, pagination, aliases, re-evaluation
+PASS local advisory import status
+42 queries verified in 0.461 seconds
+deps|t|TLSv1.3|2
+deps_report|t|TLSv1.3|1
+Synthetic KEV update on existing document
+{
+  "document": 1,
+  "vulnerability": "CVE-2099-10001",
+  "kev": false,
+  "epss": 0.87,
+  "intelligence_stale": false
+}
+{
+  "document": 1,
+  "vulnerability": "CVE-2099-10001",
+  "kev": true,
+  "epss": 0.87,
+  "intelligence_stale": false
+}
+{
+  "document": 1,
+  "vulnerability": "CVE-2099-10001",
+  "kev": true,
+  "epss": 0.87,
+  "intelligence_stale": true
+}
+{
+  "document": 1,
+  "vulnerability": "CVE-2099-10001",
+  "kev": true,
+  "epss": 0.87,
+  "intelligence_stale": false
+}
+Full and partial KEV snapshots
+{
+  "document": 1,
+  "kev": true,
+  "epss": 0.87,
+  "kev_snapshot": "0fa48a8e9071ddd8",
+  "epss_snapshot": "0fa48a8e9071ddd8",
+  "kev_checked": "2026-12-29T12:03:42.241133+00:00",
+  "epss_checked": "2026-12-29T12:03:42.241133+00:00",
+  "intelligence_stale": false
+}
+{
+  "document": 1,
+  "kev": true,
+  "epss": 0.87,
+  "kev_snapshot": "0fa48a8e9071ddd8",
+  "epss_snapshot": "ddfbd1e28920bc23",
+  "kev_checked": "2026-12-29T12:03:42.241133+00:00",
+  "epss_checked": "2026-12-29T12:03:44.111234+00:00",
+  "intelligence_stale": true
+}
+Post-review migration and synthetic TIB
+python3 tests/smoke.py
+PASS scopes, revocation, duplicate concurrency, invalid rollback, graph, diff, SPDX revision, pagination, aliases, re-evaluation
+PASS local advisory import status
+PASS future SBOM date bounded and flagged
+PASS TIB enrichment includes secondary CVEs and excludes malformed IDs
+PASS alias impact and findings retain one occurrence
+{
+  "job": 54,
+  "document": 36,
+  "revision": 1,
+  "duplicate": false
+}
+14
+42 queries verified in 0.427 seconds
+5
+[
+  {
+    "document": 37,
+    "source": "vib-lab",
+    "environment": "lab",
+    "host": "lab",
+    "image": "alpine:3.18.0",
+    "platform": "linux/arm64",
+    "observed": "2026-12-29T12:04:51.320256+00:00",
+    "kind": "docker"
+  },
+  {
+    "document": 16,
+    "source": "vib-lab",
+    "environment": "lab",
+    "host": "lab",
+    "image": "alpine:3.18.0",
+    "platform": "linux/arm64",
+    "observed": "2026-12-29T12:01:52.782228+00:00",
+    "kind": "docker"
+  }
+]
+backups/deps-20261229T120508Z-be2e89036785.tar.gz
+backups/deps-20261229T120508Z-d9c2bfd5ba02.tar.gz
+Matching schema | documents | occurrences | findings | ordered document hash checksum
+5|37|150|28|f22880eb968a20038ec7a4586012d0b6
+5|37|150|28|f22880eb968a20038ec7a4586012d0b6
+Matching schema | documents | occurrences | findings | observations | ordered document hash checksum
+6|49|197|39|4|d51ffc9fb31bba6f10028bd5e40c4abc
+6|49|197|39|4|d51ffc9fb31bba6f10028bd5e40c4abc
+Fresh schema 6 Compose and restored dashboards
+python3 tests/smoke.py
+PASS scopes, revocation, duplicate concurrency, invalid rollback, graph, diff, SPDX revision, pagination, aliases, re-evaluation
+PASS local advisory import status
+PASS future SBOM date bounded and flagged
+PASS alias impact and findings retain one occurrence
+PASS build and runtime evidence with coinciding timestamps
+42 queries verified in 0.364 seconds
+PASS Component Explorer distinguishes build and Kubernetes observations
+42 queries verified in 0.403 seconds
+PASS Component Explorer distinguishes build and Kubernetes observations
+Final alias and Grafana tests with duplicate panel row regression
+python3 tests/smoke.py
+PASS scopes, revocation, duplicate concurrency, invalid rollback, graph, diff, SPDX revision, pagination, aliases, re-evaluation
+PASS local advisory import status
+PASS future SBOM date bounded and flagged
+PASS TIB enrichment includes secondary CVEs and excludes malformed IDs
+PASS alias impact and findings retain one occurrence
+PASS build and runtime evidence with coinciding timestamps
+42 queries verified in 0.316 seconds
+PASS Component Explorer distinguishes build and Kubernetes observations
+iab-deps-lab test healthy sources iab-deps-lab-metrics iab-deps-lab-inventory dashboards 6
+iab-vib-lab test unconfigured sources iab-vib-lab-metrics dashboards 1
+iab-tib-lab test unconfigured sources iab-tib-lab-metrics dashboards 2
+iab-deps-restore test healthy sources iab-deps-restore-metrics iab-deps-restore-inventory dashboards 6
+iab-deps-lab test configured sources iab-deps-lab-metrics iab-deps-lab-inventory dashboards 6
+iab-vib-lab test configured sources iab-vib-lab-metrics dashboards 1
+iab-tib-lab test configured sources iab-tib-lab-metrics dashboards 2
+iab-deps-restore test configured sources iab-deps-restore-metrics iab-deps-restore-inventory dashboards 6
+iab-deps-lab test configured sources iab-deps-lab-metrics iab-deps-lab-inventory dashboards 6
+iab-vib-lab test configured sources iab-vib-lab-metrics dashboards 1
+iab-tib-lab test configured sources iab-tib-lab-metrics dashboards 2
+iab-deps-restore test configured sources iab-deps-restore-metrics iab-deps-restore-inventory dashboards 6
+generated .shared/current
+iab-deps-lab test configured sources iab-deps-lab-metrics iab-deps-lab-inventory dashboards 6
+iab-vib-lab test configured sources iab-vib-lab-metrics dashboards 1
+iab-tib-lab test configured sources iab-tib-lab-metrics dashboards 2
+iab-deps-restore test configured sources iab-deps-restore-metrics iab-deps-restore-inventory dashboards 6
+unchanged
+iab-deps-lab test configured sources iab-deps-lab-metrics iab-deps-lab-inventory dashboards 6
+iab-vib-lab test configured sources iab-vib-lab-metrics dashboards 1
+iab-tib-lab test configured sources iab-tib-lab-metrics dashboards 2
+iab-deps-restore test configured sources iab-deps-restore-metrics iab-deps-restore-inventory dashboards 6
+unchanged
+['iab-deps-lab-explorer', 'iab-deps-restore-explorer', 'iab-overview', 'iab-deps-lab-licenses', 'iab-deps-restore-licenses', 'iab-deps-lab-health', 'iab-deps-restore-health', 'iab-deps-lab-inventory', 'iab-deps-restore-inventory', 'iab-deps-lab-changes', 'iab-deps-restore-changes', 'iab-tib-lab-feeds', 'iab-tib-lab-overview', 'iab-vib-lab-overview', 'iab-deps-lab-exposure', 'iab-deps-restore-exposure']
+139 queries verified in 1.276 seconds
+Short concurrent load run on restored schema 5
+Import 1,000 local advisories (0.10709633401711471, {'submitted': 1000})
+2 writers successful requests 20 median s 0.3949 max s 0.647
+8 readers successful requests 320 median s 0.0091 max s 0.146
+Elapsed s 21.351
+Refresh 1,000 local advisories (0.2475799589883536, {'submitted': 1000})
+VIB scanner container
+----------------------------------------------------------------------
+Ran 71 tests in 0.190s
+
+OK
+TIB collector container
+----------------------------------------------------------------------
+Ran 90 tests in 1.549s
+
+OK
+XIB offline composer
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.024s
+
+OK
++zsh:1> go mod verify
+all modules verified
++zsh:1> go test -race '-count=1' -cover ./...
+ok  	github.com/matijazezelj/DEPS	1.318s	coverage: 30.2% of statements
++zsh:1> go vet ./...
++zsh:1> python3 -m unittest discover -s tests
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.266s
+
+OK
++zsh:1> .lab/staticcheck ./...
++zsh:1> gosec -quiet ./...
++zsh:1> .lab/govulncheck ./...
+No vulnerabilities found.
++zsh:1> .lab/venv/bin/openapi-spec-validator openapi.yaml
+openapi.yaml: OK
++zsh:1> ruff check --isolated scripts tests ../xib-deps/shared
+All checks passed!
++zsh:1> CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath '-ldflags=-s -w' -o .lab/deps-amd64 .
++zsh:1> file .lab/deps-amd64
+.lab/deps-amd64: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, Go BuildID=Jsw7hzI4uEESh75lUf7X/C6IxzBjzDS7Htqm2ALfH/23CHLfDFaUEFfMBAtUDs/oDQh3Z229Y05f0g01fTk, BuildID[sha1]=aa72670f3a715e635a00ead2c58dcfe6a457e5eb, stripped
++zsh:1> git diff --check
++zsh:1> gitleaks git --redact --no-banner .
+1:10PM INF 10 commits scanned.
+1:10PM INF scanned ~314048 bytes (314.05 KB) in 80.6ms
+1:10PM INF no leaks found

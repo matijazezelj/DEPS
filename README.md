@@ -8,7 +8,7 @@ Self-hosted SBOM inventory, dependency history and local advisory correlation. *
 
 ## Quick start
 
-Use a non-root account with Docker Compose v2+, Make, Python 3.11+ and free loopback ports 18440 and 13440. From this checkout run
+Use a non-root account on Linux or macOS with Docker Compose v2+, Make, Python 3.11+ and free loopback ports 18440 and 13440. From the repository root run
 
 ```sh
 make setup
@@ -38,6 +38,8 @@ flowchart LR
   G[Grafana] -->|Read-only views| P
   G --> M
 ```
+
+**Integration availability.** This is the standalone DEPS source distribution. Automatic VIB submission and XIB shared provisioning use separate sibling changes. The TIB client requires a compatible schema 1 endpoint. You can import exported files directly without those integrations.
 
 An immutable document belongs to a release. Versions belong to package identities. Occurrences and edges belong to one document. Observations attach a source, host or cluster, timestamp and image evidence to that document. Scanning and runtime vulnerability closure remain VIB responsibilities. TIB owns KEV and EPSS feeds. CIB owns container compliance. XIB can provision a shared Grafana from reviewed local manifests.
 

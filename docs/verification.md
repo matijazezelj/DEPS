@@ -1,19 +1,31 @@
 # v0.1.0 assessment · 29 December 2026
 
-**Development candidate. Hold release.** These are local observations from isolated Compose projects on ARM64 Docker Desktop, with synthetic tokens, controlled feed data and one public OSV record. No public repository, branch push, image publish, release or live migration was performed. [Reproduction steps](lab.md) and [ownership decision](adr-001.md).
+**Single-instance source release.** The DEPS application works independently with its own PostgreSQL, VictoriaMetrics and Grafana. The integration demonstration used separate local sibling changes and controlled data. No production service was migrated. See [final verification output](evidence/release.txt), [reproduction steps](lab.md) and [ownership decision](adr-001.md).
 
 ## Local branches
 
 | Checkout | Branch | Scope |
 |---|---|---|
 | DEPS | feat/deps-v0.1.0 | Original Go application, schema, operations, tests, UI and documentation |
-| vib-deps | feat/deps-export | Based on VIB 4347813. Delivery 9462665 and Grafana opt-in b28af89 |
-| tib-deps | feat/deps-grafana | Based on TIB 26a7712. Grafana opt-in 220f086. No enrichment API changes |
-| xib-deps | feat/shared-grafana | Based on origin/master 1f20991. Offline composition 00946b0 and tests ba4a92c |
+| vib-deps | feat/deps-export | Based on VIB 4347813. Delivery 9462665 and Grafana opt-in b28af89, evidence and locking through 1781119 |
+| tib-deps | feat/deps-grafana | Based on TIB 26a7712. Grafana opt-in 220f086. Fixture clock correction 4898f71. No enrichment API changes |
+| xib-deps | feat/shared-grafana | Based on origin/master 1f20991. Offline composition 00946b0 and tests ba4a92c, typed removal guard fd72e8e |
 
-Repository module name is deps-in-a-box. The provided checkout and origin are named DEPS. No remote rename was attempted. Existing XIB, AIB and CAIB edits were preserved, as were the original VIB and TIB checkouts. No v0.4 VIB lifecycle branch was present in the local or remote heads inspected. VIB lifecycle alignment remains open.
+The owner selected the existing matijazezelj/DEPS repository. The Go module uses that same path. Only DEPS is included in the release. Existing XIB, AIB and CAIB edits were preserved, as were the original VIB and TIB checkouts. No v0.4 VIB lifecycle branch was present in the local or remote heads inspected. VIB lifecycle alignment remains open.
 
-## Observed results
+## Release checks after independent review
+
+The initial review of df9abba identified ten issues. Fixes at a70a983 and the sibling heads above cover token name collisions and concurrent revocation, ambiguous identities, runtime digest validation, CVE alias coverage, future dates, OSV status, separate KEV and EPSS provenance, typed Grafana resource removal, concurrent backups and delivery locking. A second agent verified all ten fixes and identified missing evidence labels in Component Explorer. A third agent cleared that hold at aef62bf. The follow-up at 7f8c68d also prevents duplicate panel rows when several advisories match one component. The live Grafana test expects exactly one build and one Kubernetes observation for the same host, image and timestamp.
+
+[Release test output](evidence/release.txt) records the following checks on ARM64 Docker Desktop.
+
+* A fresh Compose install applied six migrations. A separate restore matched 49 documents, 197 occurrences, 39 findings, four observations and the ordered hash checksum. The Grafana regression passed after restore. A separate concurrent backup test retained both archives.
+* The live VIB scanner matched the Docker configuration ID and retried a queued submission after the API stopped. The lab supplied a replay of a real Alpine container through a restricted fixture. TIB enriched a secondary CVE alias, ignored a malformed ID, retained the earlier KEV timestamp through a partial feed and recovered. The EPSS source advanced independently. All 71 VIB, 90 TIB and four XIB tests passed. A clock-dependent TIB test initially failed and now uses the same fixed clock as its feed.
+* PostgreSQL reported TLS 1.3 for both application and reporting roles with a dedicated lab CA and verify-full on the separate client stack. The final Grafana checks ran 42 standalone targets plus a targeted evidence assertion, then 139 shared targets across 16 dashboards with two live DEPS instances, VIB and TIB. Two reconciliations returned unchanged.
+* The restored schema 5 load check exercised 1,000 synthetic local advisories, two simultaneous writers submitting 20 releases of 1,000 components and eight paced readers completing 320 requests. The run lasted 21.35 seconds. This short run cannot establish sustained capacity.
+* Go race tests, vet, Staticcheck, gosec, govulncheck, Ruff, OpenAPI validation, history secret scanning and an amd64 cross-build passed. The [CycloneDX inventory](evidence/deps.cdx.json) covers the Linux ARM64 application binary extracted from the tested image and ingested back into DEPS. Its SHA-256 is 58a5254980df9663adf4c4a6eabc239cd757c47315c59a740c156d5325c80370. This inventory excludes separately pulled service images.
+
+## Earlier development observations
 
 | Check | Result and evidence |
 |---|---|
@@ -32,7 +44,7 @@ Repository module name is deps-in-a-box. The provided checkout and origin are na
 
 [In-a-Box Overview](evidence/overview.png) · [Software Inventory](evidence/inventory.png) · [Component Explorer](evidence/explorer.png) · [Vulnerability Exposure](evidence/exposure.png) · [Licence Inventory](evidence/licenses.png) · [Supply Chain Changes](evidence/changes.png) · [Platform Health](evidence/health.png) · [VIB](evidence/vib.png) · [TIB](evidence/tib.png)
 
-Captured in the provisioned shared Grafana before subsequent test imports. Results reflect the dataset at capture time. TIB's optional VIB correlation was disabled. The VIB, TIB and DEPS totals must not be added together.
+Captured in the provisioned shared Grafana during development, before subsequent test imports and the evidence column corrections. Results reflect the dataset at capture time. TIB's optional VIB correlation was disabled. The VIB, TIB and DEPS totals must not be added together.
 
 ## Measured performance
 
@@ -52,12 +64,10 @@ At 100,000 components, one root path took 6.8 ms and a reverse edge lookup 2.0 m
 
 [Resource samples](evidence/resources.txt) show roughly 9.5 MiB for the idle application, 60 MiB PostgreSQL, 123 MiB VictoriaMetrics, 372 MiB standalone Grafana and 289 MiB shared Grafana at different uptimes. During the final benchmark, cgroup memory.peak reached 234.7 MiB for DEPS and 346.6 MiB for PostgreSQL, including cache. CPU accounting increased by 3.38 and 28.19 CPU seconds respectively. The counters include two small measurement processes. These figures are for a single synthetic workload. Docker reported a local 11.2 MB application image, 310 MB PostgreSQL, 35.9 MB VictoriaMetrics and 1.38 GB Grafana. No minimum hardware guarantee.
 
-## Review and remaining gates
+## Supported scope and residual limits
 
-A separate automated review and manual failure-path pass found unchecked job recovery, response writes and collector state errors, a bind-mount initialization issue and a token propagation race in the smoke harness. Corrected and retested. The local offline Trivy module scan listed ten dependency licences and zero reported vulnerabilities with a 25 December database. It cannot certify current security or all image layers. A different human or agent has not independently approved this code.
-
-* **Blocked by missing source** — reconcile runtime event and prioritisation semantics with the actual VIB lifecycle implementation when available. Runtime observations are point-in-time evidence. No claim of current deployment, tag immutability or remediation is made.
-* **Implemented with limits** — one app replica, synchronous imports, global write serialization and full local re-evaluation. Large advisory collections and concurrent imports need sustained profiling. No full schema validation, full OSV mirror, distro backport matching, universal version ordering or legal interpretation. See [model](model.md).
-* **Unverified** — full AMD64 runtime, real Kubernetes and multi-host VIB, enterprise permissions, external database TLS, live hosted CI, recovery after every possible partial provisioning failure, sustained throughput, long-term data growth and performance under many simultaneous readers. Multiple same-product instances were exercised in composer tests, not separate live product installations.
-* **Deferred** — a shared API upgrade or unattended rollback path, live migrations and changes to other products. Use file generation for upgrades. API installation refuses collisions. Backups preserve the inventory and source configuration. Historical VictoriaMetrics samples and Grafana's own database require separate operator backups.
-* **Owner decisions** — confirm repository naming, MIT attribution and redistributable notices, approved advisory sources and refresh expectations, retention requirements and the shared Grafana trust boundary. Obtain a separate reviewer and rerun the gates before tagging.
+* **Runtime evidence** comes from individual observations. No v0.4 VIB lifecycle branch was available for alignment. The project makes no claim of current deployment, tag immutability or remediation. VIB auto-delivery and XIB shared provisioning remain separate local work.
+* **Scale and coverage** are limited to one app replica, synchronous imports, serialized writes and full local re-evaluation. There is no full schema validator, OSV mirror, distribution backport matching, universal ordering or legal interpretation. See the [matching profile](model.md).
+* **Unverified environments** include real Kubernetes, multi-host VIB, managed database services, enterprise Grafana permissions, partial provisioning failure recovery at every step and sustained production loads. The local demonstration used ARM64. Refer to the tagged commit’s CI for the hosted Linux check.
+* **Operations** use file generation for shared upgrades. The external API installer is create-only and refuses collisions. Backups preserve inventory and source configuration. Back up historical VictoriaMetrics samples and Grafana’s own database separately.
+* **Deployment decisions** include approved advisory sources and their terms, refresh frequency, retention, private connectivity and viewer trust boundaries. Agent reviews and scanners cannot certify security. No independent human audit was conducted.

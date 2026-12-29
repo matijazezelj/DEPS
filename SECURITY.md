@@ -12,4 +12,4 @@ Report suspected vulnerabilities privately to the repository owner. Provide a mi
 * Trust only curated advisories and TIB endpoints. Vulnerability evidence is partial. Advisory mistakes, gaps and stale feeds can produce both missed and incorrect matches. Never equate removal of a component with runtime remediation. Prevent direct outbound access except to approved services.
 * The reporting database contains potentially sensitive package metadata. Self-host on encrypted storage with a reviewed backup policy. No automated retention purge runs. Resource limits do not eliminate denial of service from large or frequent requests. Use upstream per-identity rate limits and connection limits for multi-user deployments.
 
-The development build has not undergone an independent human security assessment. See [verification](docs/verification.md) for tested boundaries.
+Separate agents reviewed the release candidate and its corrections. No independent human security assessment has been performed. See [verification](docs/verification.md) for tested boundaries.
