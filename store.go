@@ -83,6 +83,12 @@ func store(ctx context.Context, tx pgx.Tx, s submission, hash string, b []byte, 
 		if e = insertItems(ctx, tx, r.Document, inv); e != nil {
 			return e
 		}
+		if e = declarations(ctx, tx, r.Document, inv); e != nil {
+			return e
+		}
+		if e = recordChanges(ctx, tx, r.Document); e != nil {
+			return e
+		}
 	}
 	if s.Source != "" {
 		if _, e = tx.Exec(ctx, "INSERT INTO environments VALUES($1) ON CONFLICT DO NOTHING", s.Environment); e != nil {

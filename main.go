@@ -126,6 +126,13 @@ func upload(w http.ResponseWriter, r *http.Request, actor string) {
 }
 
 var reports = map[string]string{
+	"history":  "SELECT * FROM component_history ORDER BY identity,version",
+	"licenses": "SELECT * FROM licenses ORDER BY document,ref,reason,expression",
+	"changes":  "SELECT * FROM change_log ORDER BY document,identity,change",
+	"edges":    "SELECT * FROM edges ORDER BY document,parent,child",
+	"paths":    "SELECT *,dependency_path(document,ref) AS path FROM inventory ORDER BY document,ref",
+	"details":  "SELECT i.*,o.hashes,o.source,o.external_refs FROM inventory i JOIN occurrences o USING(document,ref) ORDER BY document,ref",
+
 	"projects":     "SELECT * FROM projects ORDER BY project",
 	"releases":     "SELECT * FROM snapshots ORDER BY id DESC",
 	"components":   "SELECT * FROM inventory ORDER BY document DESC,ref",
@@ -135,7 +142,7 @@ var reports = map[string]string{
 
 func read(w http.ResponseWriter, r *http.Request, key string) {
 	sql, ok := reports[key]
-	if !ok {
+	if !ok && key != "diff" {
 		fail(w, 404, "unknown report")
 		return
 	}
@@ -144,6 +151,10 @@ func read(w http.ResponseWriter, r *http.Request, key string) {
 	off, err := strconv.Atoi(first(q.Get("offset"), "0"))
 	if e != nil || err != nil || n < 1 || n > 500 || off < 0 {
 		fail(w, 400, "invalid page")
+		return
+	}
+	if key == "diff" {
+		diff(w, r, off, n)
 		return
 	}
 	args := []any{n, off}

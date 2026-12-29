@@ -3,8 +3,10 @@ module github.com/matijazezelj/deps-in-a-box
 go 1.27.5
 
 require (
+	github.com/github/go-spdx/v2 v2.8.0
 	github.com/jackc/pgx/v5 v5.14.1
 	github.com/package-url/packageurl-go v0.1.7
+	golang.org/x/mod v0.44.0
 	golang.org/x/time v0.16.0
 )
 
