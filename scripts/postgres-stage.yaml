@@ -1,0 +1,6 @@
+services:
+  postgres:
+    network_mode: none
+    restart: "no"
+    environment:
+      PGDATA: /var/lib/postgresql/19/deps-staging

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add an explicit [PostgreSQL 18 to 19 migration](docs/operations.md#postgresql-18-to-19) for local Compose installations. Verify the restored inventory before switching and retain the original cluster for recovery.
+
 ## v0.1.1 · 2026-12-29
 
 - Reconcile all dependency depths with the inventory total. Link project and import gap counts to individual reasons.

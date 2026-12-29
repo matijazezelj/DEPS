@@ -30,6 +30,52 @@ API_PORT=18443 make projects
 
 The command stops only the target application and restores PostgreSQL in a single transaction using clean and if-exists. It retains the target role passwords, secrets, policy and files. Recover configuration from the archive separately after review. Do not blindly enable integrations from a restored environment. On failure inspect the error and restart the prior compatible version. Check document counts and digests before switching clients. Never connect the test installation to a live collector.
 
+## PostgreSQL 18 to 19
+
+Use this procedure once for an existing DEPS installation with the bundled PostgreSQL 18 volume. Fresh installations start with `make up`. External database operators manage their own [major upgrades](https://www.postgresql.org/docs/19/upgrading.html).
+
+1. Schedule downtime. Pause CI uploads, collectors and any other writers. The bundled database must be dedicated to DEPS with the standard roles from [init.sql](../scripts/init.sql). The migration copies the `deps` database only. Custom roles, databases, extensions and server settings require separate planning.
+2. On the old checkout, run `make backup`. Save the protected archive off-host and rehearse a restore on a separate project. Allow space for both clusters, a new archive and temporary dump files. Keep the same Compose project name, volume, .env, secrets and policy during the actual upgrade.
+3. Switch to the checkout that specifies PostgreSQL 19. Check `docker compose config --images postgres`. Before running the normal upgrade commands, run
+
+   ```sh
+   make migrate-postgres CONFIRM=yes
+   make status
+   make projects
+   make documents
+   ```
+
+4. Verify the expected inventory and Grafana reports before resuming uploads. Retain the pre-upgrade backup and old data directory until the recovery window closes. Both data directories share the same disk and volume. Never use `docker compose down -v` on this installation.
+
+The command stops DEPS, starts the pinned 18 image, validates the application and reporting logins, and captures a second backup. It restores in a single transaction into a network-isolated 19 cluster at `19/deps-staging` under `/var/lib/postgresql`. It compares public table counts, schema version and every document ID and raw SBOM SHA-256. Only after verification does it stop the staging server, rename the directory to `19/docker` and start the configured services. Repeating the command after promotion leaves 19 unchanged. The Make targets refuse a direct major switch or a return to a stale 18 cluster. Use the Make targets throughout the upgrade.
+
+### Interrupted migration and recovery
+
+Keep writers paused. Inspect the same volume before choosing a recovery path.
+
+```sh
+docker compose run --rm -T --no-deps --entrypoint sh postgres -ec \
+  'cd /var/lib/postgresql && ls -l */docker/PG_VERSION && cat */docker/PG_VERSION'
+```
+
+**Before promotion** there is no `19/docker/PG_VERSION`. PostgreSQL 18 is still authoritative. Stop the failed server, quarantine any incomplete staging directory and restart with the bundled 18 override.
+
+```sh
+docker compose stop deps postgres
+docker compose run --rm -T --no-deps --entrypoint sh postgres -ec '
+  cd /var/lib/postgresql
+  test -s 18/docker/PG_VERSION && test ! -e 19/docker/PG_VERSION || exit 1
+  if [ -d 19/deps-staging ]; then
+    mv -T 19/deps-staging "19/failed-$(date +%s)"
+  fi'
+COMPOSE_FILE=compose.yaml:scripts/postgres18.yaml make up
+make projects
+```
+
+Correct the failure and repeat the migration from 18. The failed directory can contain sensitive data. Protect it like the source database. The command refuses to overwrite an existing staging directory.
+
+**After promotion** the file `19/docker/PG_VERSION` exists. Retry `make up` with 19 and inspect `make logs`. The retained 18 copy stops at the migration cutoff. For a rollback restore the pre-upgrade backup in a separate PostgreSQL 18 installation and reconcile any later writes before switching clients. Starting the old image directly can silently expose stale inventory.
+
 ## Upgrade and uninstall
 
 Back up before changing versions. Rehearse on an isolated copy. Check out the reviewed target locally, review .env.example changes and run make update. It takes an additional local inventory backup before rebuilding. For external PostgreSQL use the operator's backup then make up. Startup applies ordered transactional migrations under a writer lock. Use a single application replica. A newer database schema blocks startup. For rollback restore a pre-upgrade backup into a separate installation at the compatible version. Never edit schema_versions to force a downgrade.

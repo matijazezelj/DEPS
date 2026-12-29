@@ -11,7 +11,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
         with:
           go-version-file: go.mod
       - run: make test
@@ -24,5 +24,7 @@ jobs:
           make backup
           python3 -m pip install requests==2.34.2
           CHECK_EVIDENCE=yes python3 tests/grafana.py
+      - name: Test PostgreSQL migration and rollback
+        run: ISOLATED=yes bash tests/migrate-postgres.sh
       - if: always()
         run: docker compose down -v

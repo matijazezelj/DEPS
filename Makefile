@@ -1,9 +1,9 @@
 reports = import projects register components documents releases observations history edges paths details licenses findings changes exposure-changes diff impact vulnerabilities finding-history integration-status coverage imports osv refresh catalogue
-.PHONY: setup up update backup restore status logs uninstall test smoke sbom $(reports)
+.PHONY: setup up update backup restore migrate-postgres status logs uninstall test smoke sbom $(reports)
 setup:
 	@python3 scripts/setup.py
 up: setup
-up update backup restore uninstall:
+up update backup restore migrate-postgres uninstall:
 	@python3 scripts/ops.py $@
 status:
 	docker compose ps
