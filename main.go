@@ -126,6 +126,15 @@ func upload(w http.ResponseWriter, r *http.Request, actor string) {
 }
 
 var reports = map[string]string{
+	"coverage": fmt.Sprintf("SELECT *,CASE WHEN last_import IS NULL THEN 'missing' WHEN document_time<now()-interval '%d days' THEN 'stale' ELSE 'recent' END status FROM completeness ORDER BY project", number("STALE_DAYS", 30)),
+
+	"vulnerabilities":    "SELECT id,modified,withdrawn,body->'aliases' aliases,received FROM advisories ORDER BY id",
+	"findings":           "SELECT * FROM exposure ORDER BY kev DESC NULLS LAST,epss DESC NULLS LAST,vulnerability,document,ref",
+	"finding-history":    "SELECT * FROM finding_history ORDER BY recorded DESC,document,ref,vulnerability",
+	"impact":             "SELECT *,dependency_path(document,ref) path FROM impact ORDER BY project,release,document,ref,vulnerability,observed,source,environment,host,image",
+	"integration-status": "SELECT * FROM integration_status ORDER BY source",
+	"exposure-changes":   "SELECT * FROM exposure_changes ORDER BY id,vulnerability,identity,change",
+
 	"history":  "SELECT * FROM component_history ORDER BY identity,version",
 	"licenses": "SELECT * FROM licenses ORDER BY document,ref,reason,expression",
 	"changes":  "SELECT * FROM change_log ORDER BY document,identity,change",
@@ -212,6 +221,32 @@ func api(w http.ResponseWriter, r *http.Request) {
 		fail(w, 401, "authentication required")
 		return
 	}
+	if r.Method == "POST" && scope == "admin" {
+		switch key {
+		case "osv":
+			importOSV(w, r, actor)
+			return
+		case "refresh":
+			if tibURL == "" || syncTIB() != nil {
+				fail(w, 503, "TIB unavailable")
+				return
+			}
+			w.Write([]byte("{}"))
+			return
+		case "projects":
+			project := r.URL.Query().Get("project")
+			if !slug.MatchString(project) {
+				fail(w, 400, "invalid project")
+				return
+			}
+			if _, e := db.Exec(r.Context(), "INSERT INTO projects(project,group_name) VALUES($1,$2) ON CONFLICT DO NOTHING", project, r.URL.Query().Get("group")); e != nil {
+				dbError(w, e)
+				return
+			}
+			w.Write([]byte("{}"))
+			return
+		}
+	}
 	if r.Method == "GET" && (scope == "admin" || scope == "read") {
 		read(w, r, key)
 		return
@@ -232,12 +267,13 @@ func api(w http.ResponseWriter, r *http.Request) {
 func metrics(w http.ResponseWriter, r *http.Request) {
 	var success, failed, queued, size, components int64
 	var seconds float64
-	e := db.QueryRow(r.Context(), `SELECT count(*) FILTER(WHERE state='success'),count(*) FILTER(WHERE state='failed'),count(*) FILTER(WHERE state='running'),coalesce(sum(extract(epoch from finished-started)),0),pg_database_size(current_database()),(SELECT coalesce(sum(components),0) FROM documents) FROM jobs`).Scan(&success, &failed, &queued, &seconds, &size, &components)
+	var findings, kev int64
+	e := db.QueryRow(r.Context(), `SELECT count(*) FILTER(WHERE state='success'),count(*) FILTER(WHERE state='failed'),count(*) FILTER(WHERE state='running'),coalesce(sum(extract(epoch from finished-started)),0),pg_database_size(current_database()),(SELECT coalesce(sum(components),0) FROM documents),(SELECT count(*) FROM findings),(SELECT count(*) FROM exposure WHERE kev) FROM jobs`).Scan(&success, &failed, &queued, &seconds, &size, &components, &findings, &kev)
 	if e != nil {
 		dbError(w, e)
 		return
 	}
-	fmt.Fprintf(w, "deps_import_success_total %d\ndeps_import_failed_total %d\ndeps_import_running %d\ndeps_import_duration_seconds_total %f\ndeps_database_bytes %d\ndeps_occurrences %d\n", success, failed, queued, seconds, size, components)
+	fmt.Fprintf(w, "deps_import_success_total %d\ndeps_import_failed_total %d\ndeps_import_running %d\ndeps_import_duration_seconds_total %f\ndeps_database_bytes %d\ndeps_occurrences %d\ndeps_findings %d\ndeps_kev %d\n", success, failed, queued, seconds, size, components, findings, kev)
 }
 func main() {
 	if len(os.Args) > 1 && os.Args[1] == "check" {
@@ -264,6 +300,14 @@ func main() {
 		log.Fatal("migration failed, check database and schema version")
 	}
 	db.Exec(ctx, "UPDATE jobs SET state='failed',finished=now() WHERE state='running'")
+	if tibURL != "" {
+		go func() {
+			for {
+				syncTIB()
+				time.Sleep(time.Hour)
+			}
+		}()
+	}
 	http.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { fmt.Fprintln(w, "ok") })
 	http.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) {
 		if db.Ping(r.Context()) != nil {

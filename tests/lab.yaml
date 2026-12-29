@@ -1,0 +1,50 @@
+services:
+  sample:
+    image: alpine:3.18.0
+    command: sleep 36000
+  fixture:
+    image: python:3.12-alpine
+    working_dir: /data
+    volumes: ["./tests/fixture.py:/fixture.py:ro","./.lab/fixture:/data:ro"]
+    command: python /fixture.py
+  vib-vm:
+    image: victoriametrics/victoria-metrics:v1.159.0
+    volumes: ["vibdata:/storage"]
+    command: ["-storageDataPath=/storage"]
+  tib-vm:
+    image: victoriametrics/victoria-metrics:v1.159.0
+    volumes: ["tibmetrics:/storage"]
+    command: ["-storageDataPath=/storage"]
+  vib:
+    build:
+      context: ../vib-deps/scanner
+      dockerfile_inline: |
+        FROM vib-scanner:latest
+        COPY *.py /app/
+    volumes: ["./.lab/sboms:/sboms","./.secrets/scanner.token:/token:ro"]
+    environment:
+      VICTORIAMETRICS_URL: http://vib-vm:8428
+      DOCKER_HOSTS: lab=tcp://fixture:8000
+      SBOM_FORMAT: cyclonedx
+      TRIVY_SKIP_DB_UPDATE: "true"
+      TRIVY_SKIP_JAVA_DB_UPDATE: "true"
+      TRIVY_OFFLINE_SCAN: "true"
+      TRIVY_IMAGE_SRC: docker
+      TRIVY_DISABLE_TELEMETRY: "true"
+      DEPS_ENABLED: "true"
+      DEPS_URL: http://deps:8080
+      DEPS_TOKEN_FILE: /token
+      DEPS_ENVIRONMENT: lab
+      DEPS_SOURCE: vib-lab
+  tib:
+    build: ../tib-deps/collector
+    volumes: ["tibdata:/data"]
+    environment:
+      VICTORIAMETRICS_URL: http://tib-vm:8428
+      KEV_FEED_URL: http://fixture:8000/kev
+      EPSS_FEED_URL: http://fixture:8000/epss
+      TIB_API_TOKEN: ${LAB_TOKEN:-}
+volumes:
+  vibdata:
+  tibdata:
+  tibmetrics:

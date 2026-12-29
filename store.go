@@ -86,6 +86,9 @@ func store(ctx context.Context, tx pgx.Tx, s submission, hash string, b []byte, 
 		if e = declarations(ctx, tx, r.Document, inv); e != nil {
 			return e
 		}
+		if e = rematch(ctx, tx); e != nil {
+			return e
+		}
 		if e = recordChanges(ctx, tx, r.Document); e != nil {
 			return e
 		}

@@ -1,0 +1,45 @@
+{"job":7,"document":6,"revision":1,"duplicate":false}
+[{"document":5,"source":"vib-lab","environment":"lab","host":"lab","image":"alpine:3.18.0","platform":"linux/arm64/v8","observed":"2026-12-29T11:24:53.239636+00:00","kind":"docker"}]
+[{"id":5,"project":"alpine","release":"sha256:02bb6f428431fbc2809c5d1b41eab5a68350194fb508869a33cb1af4444c9b11","revision":1,"discrepancy":false,"sha256":"a2270a77ae6b79fefe21d53da312757787d9cdc2eac1a7f454063d02ac37cf4c","format":"CycloneDX-1.6","serial":"urn:uuid:b6a947cf-aa3c-4fd0-bb88-1e19680fbc3e","identifier":"1","generated":"2026-12-29T11:24:54+00:00","imported":"2026-12-29T11:24:54.825766+00:00","components":17,"relationships":26,"gaps":1}]
+[{"Identity":"pkg:npm/paper","Change":"upgrade","Before":"1.0.0","After":"1.1.0"},{"Identity":"pkg:npm/paper","Change":"licence_changed","Before":"declared=MIT OR Apache-2.0","After":"declared=MIT"},{"Identity":"pkg:npm/paper","Change":"relationship_changed","Before":"pkg:npm/ink","After":""}]Before synthetic KEV update
+[{"project":"shop","release":"one","document":3,"vulnerability":"CVE-2099-10001","advisories":["GHSA-TEST-0001","OSV-TEST-1"],"fixes":"1.1.0","kev":false,"epss":0.87,"intelligence_stale":false,"snapshot":"e7015e8dbdef3bba"},{"project":"checkout","release":"one","document":6,"vulnerability":"CVE-2099-10001","advisories":["GHSA-TEST-0001","OSV-TEST-1"],"fixes":"1.1.0","kev":false,"epss":0.87,"intelligence_stale":false,"snapshot":"e7015e8dbdef3bba"}]
+ Container depslab29-tib-1 Restarting 
+ Container depslab29-tib-1 Started 
+{}After KEV update
+[{"project":"shop","release":"one","document":3,"vulnerability":"CVE-2099-10001","advisories":["GHSA-TEST-0001","OSV-TEST-1"],"fixes":"1.1.0","kev":true,"epss":0.87,"intelligence_stale":false,"snapshot":"ce515774da43f8c4"},{"project":"checkout","release":"one","document":6,"vulnerability":"CVE-2099-10001","advisories":["GHSA-TEST-0001","OSV-TEST-1"],"fixes":"1.1.0","kev":true,"epss":0.87,"intelligence_stale":false,"snapshot":"ce515774da43f8c4"}]
+[
+  {
+    "project": "checkout",
+    "release": "one",
+    "name": "paper",
+    "path": [
+      "root",
+      "a"
+    ],
+    "version": "1.0.0",
+    "fixes": "1.1.0",
+    "kev": true
+  },
+  {
+    "project": "shop",
+    "release": "one",
+    "name": "paper",
+    "path": [
+      "root",
+      "a"
+    ],
+    "version": "1.0.0",
+    "fixes": "1.1.0",
+    "kev": true
+  }
+]
+ Container depslab29-tib-1 Stopping 
+ Container depslab29-tib-1 Stopped 
+{"error":"TIB unavailable"}
+ status=503
+During outage
+[{"project":"shop","release":"one","document":3,"vulnerability":"CVE-2099-10001","advisories":["GHSA-TEST-0001","OSV-TEST-1"],"fixes":"1.1.0","kev":true,"epss":0.87,"intelligence_stale":true,"snapshot":"ce515774da43f8c4"},{"project":"checkout","release":"one","document":6,"vulnerability":"CVE-2099-10001","advisories":["GHSA-TEST-0001","OSV-TEST-1"],"fixes":"1.1.0","kev":true,"epss":0.87,"intelligence_stale":true,"snapshot":"ce515774da43f8c4"}]
+ Container depslab29-tib-1 Starting 
+ Container depslab29-tib-1 Started 
+{}After recovery
+[{"project":"shop","release":"one","document":3,"vulnerability":"CVE-2099-10001","advisories":["GHSA-TEST-0001","OSV-TEST-1"],"fixes":"1.1.0","kev":true,"epss":0.87,"intelligence_stale":false,"snapshot":"51c1810c1bc61fd8"},{"project":"checkout","release":"one","document":6,"vulnerability":"CVE-2099-10001","advisories":["GHSA-TEST-0001","OSV-TEST-1"],"fixes":"1.1.0","kev":true,"epss":0.87,"intelligence_stale":false,"snapshot":"51c1810c1bc61fd8"}]
